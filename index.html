@@ -54,6 +54,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .nav{display:flex;background:var(--navy);border-radius:0 0 20px 20px;margin:-2rem 1rem 0;overflow:hidden;position:relative;z-index:10;box-shadow:0 4px 20px rgba(0,0,0,.15)}
 .tab{flex:1;border:none;background:transparent;color:rgba(255,255,255,.4);font-family:'Nunito',sans-serif;font-size:9px;font-weight:800;cursor:pointer;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s,background .2s;letter-spacing:.2px}
 .tab i{font-size:20px}
+.tab-emoji{font-size:18px;line-height:1;font-family:'Noto Sans JP',sans-serif}
 .tab.active{color:#fff;background:rgba(255,255,255,.12)}
 .tab:hover:not(.active){color:rgba(255,255,255,.7)}
 
@@ -111,7 +112,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
 .cat-card{border-radius:16px;padding:1.1rem 1rem;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;border:none;text-align:left}
 .cat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.cat-card .cat-icon{font-size:32px;display:block;margin-bottom:8px}
+.cat-icon-wrap{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:26px;font-family:'Noto Sans JP',sans-serif;font-weight:700;color:#fff;line-height:1}
 .cat-card .cat-name{font-size:14px;font-weight:900;color:#fff;display:block}
 .cat-card .cat-desc{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px;display:block}
 .cat-card .cat-badge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.25);color:#fff;font-size:9px;font-weight:900;padding:2px 7px;border-radius:10px;letter-spacing:.4px}
@@ -144,7 +145,29 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .feedback.correct{background:var(--ok-bg);color:var(--ok-t)}
 .feedback.wrong{background:var(--err-bg);color:var(--err-t)}
 
-/* ── VOCAB ── */
+/* ── KANA TABLE ── */
+.kana-table-toggle{display:flex;gap:6px;margin-bottom:14px}
+.kana-tbl-btn{flex:1;padding:8px 4px;border:1.5px solid var(--border);border-radius:10px;background:transparent;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:4px}
+.kana-tbl-btn i{font-size:14px}
+.kana-tbl-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+.kana-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem;overflow-x:auto}
+.kana-tbl-title{font-size:16px;font-weight:900;color:var(--text);font-family:'Noto Sans JP',sans-serif;margin-bottom:4px}
+.kana-tbl-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.kana-grid-table{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.kana-cell{background:var(--sec);border:1px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .15s;position:relative}
+.kana-cell:hover{background:var(--red);border-color:var(--red)}
+.kana-cell:hover .kana-cell-char{color:#fff}
+.kana-cell:hover .kana-cell-rom{color:rgba(255,255,255,.8)}
+.kana-cell.header-cell{background:var(--navy);border-color:var(--navy);cursor:default;pointer-events:none}
+.kana-cell.header-cell .kana-cell-char{color:#fff;font-size:11px;font-family:'Nunito',sans-serif;font-weight:800}
+.kana-cell.empty{background:transparent;border-color:transparent;pointer-events:none}
+.kana-cell-char{font-family:'Noto Sans JP',sans-serif;font-size:20px;font-weight:700;color:var(--text);display:block;line-height:1.2}
+.kana-cell-rom{font-size:10px;color:var(--muted);font-weight:700;margin-top:2px;display:block}
+.kana-popup{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+.kana-popup-box{background:var(--card);border-radius:20px;padding:2rem;text-align:center;min-width:180px;animation:popIn .25s cubic-bezier(.34,1.56,.64,1)}
+.kana-popup-char{font-family:'Noto Sans JP',sans-serif;font-size:72px;font-weight:700;color:var(--red);display:block;line-height:1}
+.kana-popup-rom{font-size:22px;font-weight:900;color:var(--text);margin-top:8px}
+.kana-popup-close{margin-top:16px;padding:8px 24px;background:var(--red);color:#fff;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer}
 .search-bar{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;background:var(--card);color:var(--text);margin-bottom:10px;outline:none;transition:border-color .2s}
 .search-bar:focus{border-color:var(--red)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
@@ -179,6 +202,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .ty-question-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.25rem;margin-bottom:12px}
 .ty-qnum{font-size:11px;font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
 .ty-gram-chip{display:inline-block;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle;background:#e8f4fd;color:#004085}
+.ty-ko-meaning{font-size:13px;color:var(--muted);background:var(--sec);border-radius:8px;padding:7px 11px;margin-bottom:12px;font-weight:700;border-left:3px solid var(--red)}
 .ty-sentence{font-family:'Noto Sans JP',sans-serif;font-size:18px;font-weight:700;color:var(--text);line-height:1.9;margin-bottom:4px}
 .ty-blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--red);color:var(--red);font-weight:900;text-align:center;padding:0 6px;letter-spacing:2px}
 .ty-hint-area{margin-bottom:12px}
@@ -237,6 +261,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .chat-msg.ai .msg-bubble{background:var(--card);color:var(--text);border-radius:4px 18px 18px 18px;font-family:'Noto Sans JP','Nunito',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .chat-msg.user .msg-bubble{background:var(--red);color:#fff;border-radius:18px 18px 4px 18px}
 .msg-translation{font-size:11px;color:var(--muted);margin-top:4px;padding:0 4px;font-style:italic}
+.msg-romaji{font-size:11px;color:#4a6cf7;margin-top:3px;padding:0 4px;font-weight:700;letter-spacing:.3px}
 .msg-correction{font-size:11px;background:#fff8e1;border:1px solid #fdcb6e;border-radius:8px;padding:5px 9px;margin-top:5px;color:#856404;font-weight:700}
 .msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 4px}
 .typing-indicator{display:flex;gap:4px;align-items:center;padding:12px 16px;background:var(--card);border-radius:4px 18px 18px 18px;width:fit-content;box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -322,19 +347,19 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 
   <nav class="nav">
     <button class="tab active" onclick="switchTab('home')">
-      <i class="ti ti-home-2"></i>홈
+      <span class="tab-emoji">🏠</span>홈
     </button>
     <button class="tab" onclick="switchTab('kana')">
-      <i class="ti ti-alphabet-japanese"></i>가나
+      <span class="tab-emoji">あ</span>가나
     </button>
     <button class="tab" onclick="switchTab('vocab')">
-      <i class="ti ti-vocabulary"></i>단어
+      <span class="tab-emoji">📖</span>단어
     </button>
     <button class="tab" onclick="switchTab('myquiz')">
-      <i class="ti ti-keyboard"></i>타이핑
+      <span class="tab-emoji">⌨️</span>타이핑
     </button>
     <button class="tab" onclick="switchTab('aichat')">
-      <i class="ti ti-message-chatbot"></i>AI대화
+      <span class="tab-emoji">🤖</span>AI대화
     </button>
   </nav>
 
@@ -351,25 +376,25 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
       <p class="slabel">📚 학습 카테고리</p>
       <div class="cat-grid">
         <div class="cat-card cat-kana" onclick="switchTab('kana')">
-          <span class="cat-icon">あ</span>
+          <div class="cat-icon-wrap">あ</div>
           <span class="cat-name">히라가나 · 카타카나</span>
           <span class="cat-desc">문자 읽기 퀴즈</span>
           <span class="cat-badge">ALL LV</span>
         </div>
         <div class="cat-card cat-vocab" onclick="switchTab('vocab')">
-          <span class="cat-icon">📖</span>
+          <div class="cat-icon-wrap">📖</div>
           <span class="cat-name">단어장</span>
           <span class="cat-desc">N5~N3 필수 단어</span>
           <span class="cat-badge">ALL LV</span>
         </div>
         <div class="cat-card cat-type" onclick="switchTab('myquiz')">
-          <span class="cat-icon">⌨️</span>
+          <div class="cat-icon-wrap">⌨️</div>
           <span class="cat-name">타이핑 퀴즈</span>
           <span class="cat-desc">빈칸 직접 입력</span>
           <span class="cat-badge">LV 1+</span>
         </div>
         <div class="cat-card cat-ai" onclick="switchTab('aichat')">
-          <span class="cat-icon">🤖</span>
+          <div class="cat-icon-wrap">🤖</div>
           <span class="cat-name">AI 롤플레이</span>
           <span class="cat-desc">상황별 일본어 대화</span>
           <span class="cat-badge">LV 3+</span>
@@ -431,14 +456,42 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 
     <!-- VOCAB -->
     <div id="sec-vocab" class="section">
-      <input class="search-bar" type="text" id="vocab-input" placeholder="🔍  단어 검색..." oninput="renderVocab()">
-      <div class="chips">
-        <button class="chip active" onclick="filterChip(this,'all')">전체</button>
-        <button class="chip" onclick="filterChip(this,'N5')">N5</button>
-        <button class="chip" onclick="filterChip(this,'N4')">N4</button>
-        <button class="chip" onclick="filterChip(this,'N3')">N3</button>
+      <!-- 가나 표 토글 -->
+      <div class="kana-table-toggle">
+        <button class="kana-tbl-btn active" onclick="showVocabTab(this,'words')"><i class="ti ti-cards"></i> 단어장</button>
+        <button class="kana-tbl-btn" onclick="showVocabTab(this,'hira')"><i class="ti ti-language-hiragana"></i> 히라가나표</button>
+        <button class="kana-tbl-btn" onclick="showVocabTab(this,'kata')"><i class="ti ti-letter-case"></i> 카타카나표</button>
       </div>
-      <div class="vocab-list" id="vocab-list"></div>
+
+      <!-- 단어 목록 -->
+      <div id="vtab-words">
+        <input class="search-bar" type="text" id="vocab-input" placeholder="🔍  단어 검색..." oninput="renderVocab()">
+        <div class="chips">
+          <button class="chip active" onclick="filterChip(this,'all')">전체</button>
+          <button class="chip" onclick="filterChip(this,'N5')">N5</button>
+          <button class="chip" onclick="filterChip(this,'N4')">N4</button>
+          <button class="chip" onclick="filterChip(this,'N3')">N3</button>
+        </div>
+        <div class="vocab-list" id="vocab-list"></div>
+      </div>
+
+      <!-- 히라가나 표 -->
+      <div id="vtab-hira" style="display:none">
+        <div class="kana-table-wrap">
+          <div class="kana-tbl-title">ひらがな 五十音図</div>
+          <div class="kana-tbl-sub">히라가나 50음도 — 클릭해서 읽는 법 확인</div>
+          <div class="kana-grid-table" id="hira-table"></div>
+        </div>
+      </div>
+
+      <!-- 카타카나 표 -->
+      <div id="vtab-kata" style="display:none">
+        <div class="kana-table-wrap">
+          <div class="kana-tbl-title">カタカナ 五十音図</div>
+          <div class="kana-tbl-sub">카타카나 50음도 — 클릭해서 읽는 법 확인</div>
+          <div class="kana-grid-table" id="kata-table"></div>
+        </div>
+      </div>
     </div>
 
     <!-- TYPING QUIZ -->
@@ -469,7 +522,6 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
         <div class="ai-chat-wrap">
           <div class="ai-chat-header" id="chat-header"></div>
           <div class="chat-msgs" id="chat-msgs"></div>
-          <div class="chat-hint-row" id="chat-hints"></div>
           <div class="chat-input-row">
             <textarea class="chat-input" id="chat-input" placeholder="일본어로 입력하세요..." rows="1"
               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
@@ -553,54 +605,37 @@ const GRAMMAR=[
 // AI 롤플레이 씬 정의
 const SCENES=[
   {id:'cafe',emoji:'☕',name:'카페',desc:'주문하고 대화하기',color:'#f1ede8',minLv:1,
-   system:`You are a friendly Japanese cafe staff member. The student is a customer ordering at a Japanese cafe. 
-Speak in natural Japanese (using hiragana/katakana/simple kanji). Keep sentences short and simple for learners.
-After each student message: 1) Reply naturally in Japanese as the cafe staff, 2) On a new line add "【한국어】" followed by Korean translation of your reply, 3) If the student made a grammar/vocabulary mistake, add "【교정】" with the correction in Korean.
-Start the conversation by greeting the customer and asking for their order. Level: beginner-friendly N5.
-Suggest useful phrases at the end of your FIRST message in format: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['コーヒーをください。','いくらですか？','ありがとうございます。']},
+   system:`You are a friendly Japanese cafe staff. The student is a customer.
+Speak in natural Japanese. After each reply: 1) Write your Japanese response, 2) Add "【한국어】" + Korean translation, 3) Add "【발음】" + romaji pronunciation of your Japanese, 4) Add "【교정】" + correction in Korean if the student made a mistake.
+Start by greeting and asking for their order. N5 level, keep it simple.`},
   {id:'airport',emoji:'✈️',name:'공항',desc:'체크인 & 탑승',color:'#e8f4fd',minLv:3,
-   system:`You are a Japanese airport check-in staff member. The student is a passenger checking in for a flight to Tokyo.
-Speak in natural Japanese. After each student message: 1) Reply in Japanese as airport staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if there's a mistake.
-Ask for passport and seat preference to start. Keep it realistic but learner-friendly.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['パスポートをどうぞ。','窓側の席をお願いします。','荷物を預けたいです。']},
+   system:`You are a Japanese airport check-in staff. The student is a passenger.
+Speak in natural Japanese. After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" if mistake.
+Start by asking for passport and destination. N5-N4 level.`},
   {id:'shopping',emoji:'🛍️',name:'쇼핑',desc:'옷 가게에서 쇼핑',color:'#f9e8fd',minLv:3,
-   system:`You are a helpful Japanese clothing store staff member. The student is shopping for clothes.
-Speak naturally in Japanese. After each student message: 1) Reply as store staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if needed.
-Start by greeting and asking what the student is looking for. Be friendly and suggest items.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['これを試着してもいいですか？','Mサイズはありますか？','これはいくらですか？']},
+   system:`You are a Japanese clothing store staff. The student is shopping.
+Speak naturally in Japanese. After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" if needed.
+Start by greeting and asking what they're looking for. N5-N4 level.`},
   {id:'restaurant',emoji:'🍣',name:'레스토랑',desc:'일식당에서 식사',color:'#fef3e8',minLv:3,
-   system:`You are a Japanese restaurant staff at a sushi restaurant. The student is dining in.
-Speak in natural Japanese. After each student message: 1) Reply as restaurant staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if there's an error.
-Start by seating the customer and giving the menu. Ask for orders, handle requests naturally.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['おすすめは何ですか？','お会計をお願いします。','おいしかったです！']},
+   system:`You are a Japanese sushi restaurant staff. The student is dining in.
+Speak in natural Japanese. After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" for errors.
+Start by seating the customer. N5-N4 level.`},
   {id:'hotel',emoji:'🏨',name:'호텔',desc:'호텔 체크인',color:'#e8fdf4',minLv:5,
-   system:`You are a Japanese hotel front desk staff member. The student is checking into a hotel.
-Speak in natural, polite Japanese (using です/ます form). After each student message: 1) Reply as hotel staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if correction is needed.
-Start the check-in process: ask for reservation name, verify booking, give room key.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['予約した〇〇です。','朝食は何時からですか？','チェックアウトは何時ですか？']},
+   system:`You are a Japanese hotel front desk staff. The student is checking in.
+Speak politely in Japanese (です/ます). After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" if needed.
+Ask for reservation name and verify booking. N4 level.`},
   {id:'hospital',emoji:'🏥',name:'병원',desc:'진료 접수 및 상담',color:'#fde8e8',minLv:7,
-   system:`You are a Japanese hospital receptionist and then a doctor. The student is a patient visiting the hospital.
-Speak in natural Japanese. After each student message: 1) Reply as hospital staff/doctor, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" for errors.
-Start at reception: ask symptoms, register, then move to the doctor's consultation.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['頭が痛いです。','熱があります。','薬をください。']},
+   system:`You are a Japanese hospital receptionist then doctor. The student is a patient.
+Speak in natural Japanese. After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" for errors.
+Ask about symptoms first. N4 level.`},
   {id:'station',emoji:'🚉',name:'기차역',desc:'표 구입 & 길 묻기',color:'#e8edf8',minLv:5,
-   system:`You are a Japanese train station staff member at the ticket counter. The student needs help buying tickets and finding their way.
-Speak in natural Japanese. After each student message: 1) Reply as station staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" for mistakes.
-Start by asking where the student wants to go. Help with tickets and directions.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['東京まで一枚ください。','何番線ですか？','乗り換えはどこですか？']},
+   system:`You are a Japanese train station staff. The student needs tickets and directions.
+Speak in natural Japanese. After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" for mistakes.
+Ask where they want to go. N4 level.`},
   {id:'school',emoji:'🏫',name:'학교',desc:'선생님과 면담',color:'#f3f8e8',minLv:10,
-   system:`You are a Japanese school teacher. The student is having a meeting about their studies and progress.
-Speak in natural, slightly formal Japanese. After each student message: 1) Reply as the teacher, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" for errors.
-Start the meeting warmly, ask about how studies are going, give encouragement.
-Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
-   hints:['先生、質問があります。','宿題がわかりません。','もう一度説明してください。']},
+   system:`You are a Japanese school teacher having a meeting with a student about their studies.
+Speak naturally in Japanese. After each reply: 1) Write Japanese, 2) "【한국어】" Korean translation, 3) "【발음】" romaji, 4) "【교정】" for errors.
+Start warmly. N3-N4 level.`},
 ];
 
 // 레벨 시스템
@@ -795,6 +830,93 @@ function checkKana(btn,sel,ans,allBtns){
 }
 
 // ══════════════ VOCAB ══════════════
+function showVocabTab(btn,tab){
+  document.querySelectorAll('.kana-tbl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vtab-words').style.display=tab==='words'?'block':'none';
+  document.getElementById('vtab-hira').style.display=tab==='hira'?'block':'none';
+  document.getElementById('vtab-kata').style.display=tab==='kata'?'block':'none';
+  if(tab==='hira')renderKanaTable('hira');
+  if(tab==='kata')renderKanaTable('kata');
+}
+
+// 五十音 전체 배열 (행=단, 열=あいうえお)
+const GOJUUON_HIRA=[
+  ['あ','い','う','え','お'],
+  ['か','き','く','け','こ'],
+  ['さ','し','す','せ','そ'],
+  ['た','ち','つ','て','と'],
+  ['な','に','ぬ','ね','の'],
+  ['は','ひ','ふ','へ','ほ'],
+  ['ま','み','む','め','も'],
+  ['や','','ゆ','','よ'],
+  ['ら','り','る','れ','ろ'],
+  ['わ','','を','','ん'],
+];
+const GOJUUON_KATA=[
+  ['ア','イ','ウ','エ','オ'],
+  ['カ','キ','ク','ケ','コ'],
+  ['サ','シ','ス','セ','ソ'],
+  ['タ','チ','ツ','テ','ト'],
+  ['ナ','ニ','ヌ','ネ','ノ'],
+  ['ハ','ヒ','フ','ヘ','ホ'],
+  ['マ','ミ','ム','メ','モ'],
+  ['ヤ','','ユ','','ヨ'],
+  ['ラ','リ','ル','レ','ロ'],
+  ['ワ','','ヲ','','ン'],
+];
+const ROMAJI_MAP={
+  'あ':'a','い':'i','う':'u','え':'e','お':'o',
+  'か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko',
+  'さ':'sa','し':'shi','す':'su','せ':'se','そ':'so',
+  'た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to',
+  'な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no',
+  'は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho',
+  'ま':'ma','み':'mi','む':'mu','め':'me','も':'mo',
+  'や':'ya','ゆ':'yu','よ':'yo',
+  'ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro',
+  'わ':'wa','を':'wo','ん':'n',
+  'ア':'a','イ':'i','ウ':'u','エ':'e','オ':'o',
+  'カ':'ka','キ':'ki','ク':'ku','ケ':'ke','コ':'ko',
+  'サ':'sa','シ':'shi','ス':'su','セ':'se','ソ':'so',
+  'タ':'ta','チ':'chi','ツ':'tsu','テ':'te','ト':'to',
+  'ナ':'na','ニ':'ni','ヌ':'nu','ネ':'ne','ノ':'no',
+  'ハ':'ha','ヒ':'hi','フ':'fu','ヘ':'he','ホ':'ho',
+  'マ':'ma','ミ':'mi','ム':'mu','メ':'me','モ':'mo',
+  'ヤ':'ya','ユ':'yu','ヨ':'yo',
+  'ラ':'ra','リ':'ri','ル':'ru','レ':'re','ロ':'ro',
+  'ワ':'wa','ヲ':'wo','ン':'n',
+};
+const COL_HEADERS=['あ段','い段','う段','え段','お段'];
+const COL_HEADERS_KATA=['ア段','イ段','ウ段','エ段','オ段'];
+
+function renderKanaTable(type){
+  const elId=type==='hira'?'hira-table':'kata-table';
+  const el=document.getElementById(elId);
+  if(!el||el.innerHTML)return; // 이미 렌더됨
+  const data=type==='hira'?GOJUUON_HIRA:GOJUUON_KATA;
+  const hdrs=type==='hira'?COL_HEADERS:COL_HEADERS_KATA;
+  let html='';
+  // 헤더 행
+  hdrs.forEach(h=>{html+=`<div class="kana-cell header-cell"><span class="kana-cell-char">${h}</span></div>`;});
+  // 데이터 행
+  data.forEach(row=>{
+    row.forEach(c=>{
+      if(!c){html+=`<div class="kana-cell empty"></div>`;return;}
+      const rom=ROMAJI_MAP[c]||'';
+      html+=`<div class="kana-cell" onclick="showKanaPopup('${c}','${rom}')"><span class="kana-cell-char">${c}</span><span class="kana-cell-rom">${rom}</span></div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+function showKanaPopup(char,rom){
+  const existing=document.getElementById('kana-popup-overlay');if(existing)existing.remove();
+  const div=document.createElement('div');div.className='kana-popup';div.id='kana-popup-overlay';
+  div.innerHTML=`<div class="kana-popup-box"><span class="kana-popup-char">${char}</span><div class="kana-popup-rom">${rom}</div><button class="kana-popup-close" onclick="document.getElementById('kana-popup-overlay').remove()">닫기</button></div>`;
+  div.onclick=(e)=>{if(e.target===div)div.remove();};
+  document.body.appendChild(div);
+}
 function renderVocab(){
   const q=(document.getElementById('vocab-input').value||'').toLowerCase();
   const f=VOCAB.filter(v=>(vocabFilter==='all'||v.l===vocabFilter)&&(!q||v.k.includes(q)||v.r.toLowerCase().includes(q)||v.m.includes(q)));
@@ -806,7 +928,17 @@ function filterChip(btn,lv){document.querySelectorAll('.chip').forEach(c=>c.clas
 function getUnlockedQ(){const l=getLevel();return TYQUIZ_ALL.filter(q=>q.minLv<=l);}
 function getDailyQueue(){
   const seed=todaySeed(),pool=getUnlockedQ();
-  return [...pool].sort((a,b)=>{const ia=pool.indexOf(a),ib=pool.indexOf(b);return((seed*31+ia*17)%97)-((seed*31+ib*17)%97);}).slice(0,Math.min(10,pool.length));
+  const sorted=[...pool].sort((a,b)=>{const ia=pool.indexOf(a),ib=pool.indexOf(b);return((seed*31+ia*17)%97)-((seed*31+ib*17)%97);});
+  // 연속 동일 정답 금지: 같은 정답이 2개 연속 나오지 않도록 재배열
+  const result=[];let lastAns='';
+  const remaining=[...sorted];
+  while(remaining.length){
+    const idx=remaining.findIndex(q=>normalize(q.answers[0])!==lastAns);
+    const pick=idx>=0?idx:0;
+    result.push(remaining.splice(pick,1)[0]);
+    lastAns=normalize(result[result.length-1].answers[0]);
+  }
+  return result.slice(0,Math.min(10,result.length));
 }
 function initTypingQuiz(){tyQueue=getDailyQueue();tyCurrent=0;tyCorrectCount=0;tyTotalCount=0;tyStreakCount=0;updateTyScores();updateTyLevelBanner();renderTyQuestion();}
 function updateTyLevelBanner(){
@@ -825,15 +957,14 @@ function renderTyQuestion(){
     <div class="ty-question-card">
       <div class="ty-qnum">문법 패턴<span class="ty-gram-chip">${q.grammar}</span></div>
       <div class="ty-sentence">${display}</div>
+      <div class="ty-ko-meaning">🇰🇷 ${q.full.ko}</div>
       <div class="ty-hint-area">
         <div class="ty-hint-toggle">
           <button class="ty-hint-btn" onclick="toggleHint('keyword-${tyCurrent}')"><i class="ti ti-bulb" style="font-size:13px"></i> 힌트</button>
           <button class="ty-hint-btn" onclick="toggleHint('pronun-${tyCurrent}')"><i class="ti ti-volume" style="font-size:13px"></i> 발음</button>
-          <button class="ty-hint-btn" onclick="toggleHint('first-${tyCurrent}')"><i class="ti ti-letter-case" style="font-size:13px"></i> 첫 글자</button>
         </div>
         <div class="ty-hint-box keyword" id="hint-keyword-${tyCurrent}"><div class="ty-hint-label">💡 힌트</div><div class="ty-hint-text">${q.hint}</div></div>
         <div class="ty-hint-box pronun" id="hint-pronun-${tyCurrent}"><div class="ty-hint-label">🔊 발음</div><div class="ty-hint-text">${q.pronun}</div></div>
-        <div class="ty-hint-box firstchar" id="hint-first-${tyCurrent}"><div class="ty-hint-label">🔤 첫 글자</div><div class="ty-hint-text jp">${q.answers[0][0]}...</div></div>
       </div>
       <div class="ty-input-row">
         <input class="ty-input" id="ty-input" type="text" placeholder="일본어로 입력..." onkeydown="if(event.key==='Enter')submitTy()" autocomplete="off" spellcheck="false">
@@ -884,7 +1015,6 @@ function startScene(id){
   document.getElementById('chat-view').style.display='block';
   document.getElementById('chat-header').innerHTML=`<div class="ai-avatar">${sc.emoji}</div><div><div class="ai-chat-scene-name">${sc.name} 롤플레이</div><div class="ai-chat-scene-desc">${sc.desc}</div></div>`;
   document.getElementById('chat-msgs').innerHTML='';
-  document.getElementById('chat-hints').innerHTML=sc.hints.map(h=>`<button class="chat-hint-chip" onclick="useHint('${h}')">${h}</button>`).join('');
   aiSend(null);
 }
 function backToScenes(){
@@ -893,11 +1023,12 @@ function backToScenes(){
   chatScene=null;chatHistory=[];
 }
 function useHint(text){const inp=document.getElementById('chat-input');inp.value=text;inp.focus();}
-function appendMsg(role,bubble,translation,correction){
+function appendMsg(role,bubble,translation,romaji,correction){
   const msgs=document.getElementById('chat-msgs');
   const div=document.createElement('div');div.className='chat-msg '+role;
   const now=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   let html=`<div class="msg-bubble">${bubble}</div>`;
+  if(role==='ai'&&romaji)html+=`<div class="msg-romaji">${romaji}</div>`;
   if(translation)html+=`<div class="msg-translation">${translation}</div>`;
   if(correction)html+=`<div class="msg-correction">💡 교정: ${correction}</div>`;
   html+=`<div class="msg-time">${now}</div>`;
@@ -925,22 +1056,23 @@ async function aiSend(userMsg){
   try{
     const resp=await fetch('https://api.anthropic.com/v1/messages',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'You are a Japanese language tutor running a roleplay scenario. '+chatScene.system,messages:msgs})
     });
     const data=await resp.json();
     const raw=data.content?.map(c=>c.text||'').join('')||'すみません、もう一度お願いします。';
-    let mainText=raw,translation='',correction='',hints=[];
-    const krM=raw.match(/【한국어】([^【]*)/),corM=raw.match(/【교정】([^【]*)/),htM=raw.match(/【힌트】([^【]*)/);
+    let mainText=raw,translation='',romaji='',correction='',hints=[];
+    const krM=raw.match(/【한국어】([^【]*)/),roM=raw.match(/【발음】([^【]*)/),corM=raw.match(/【교정】([^【]*)/),htM=raw.match(/【힌트】([^【]*)/);
     if(krM){translation=krM[1].trim();mainText=mainText.replace(krM[0],'');}
+    if(roM){romaji=roM[1].trim();mainText=mainText.replace(roM[0],'');}
     if(corM){correction=corM[1].trim();mainText=mainText.replace(corM[0],'');}
-    if(htM){hints=htM[1].trim().split('|').map(h=>h.trim()).filter(Boolean);mainText=mainText.replace(htM[0],'');if(hints.length){document.getElementById('chat-hints').innerHTML=hints.map(h=>`<button class="chat-hint-chip" onclick="useHint('${h.replace(/'/g,"\\'")}')">${h}</button>`).join('');}}
+    if(htM){hints=htM[1].trim().split('|').map(h=>h.trim()).filter(Boolean);mainText=mainText.replace(htM[0],'');}
     mainText=mainText.trim();
     hideTyping();chatHistory.push({role:'assistant',content:raw});
-    appendMsg('ai',mainText,translation,correction);
+    appendMsg('ai',mainText,translation,romaji,correction);
     chatTurnCount++;addXP(5);
     const p=Math.min(chatTurnCount,5);document.getElementById('prog-chat').style.width=(p/5*100)+'%';document.getElementById('prog-chat-lbl').textContent=p+' / 5';
-  }catch(e){hideTyping();appendMsg('ai','すみません、エラーが発生しました。','죄송합니다, 오류가 발생했습니다.','');}
+  }catch(e){hideTyping();appendMsg('ai','すみません、エラーが発生しました。','죄송합니다, 오류가 발생했습니다.','','');}
   aiTyping=false;document.getElementById('chat-send-btn').disabled=false;
 }
 function sendChat(){
