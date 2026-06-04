@@ -84,10 +84,21 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 
 /* ── STREAK ── */
 .streak-row{display:flex;gap:5px;margin-bottom:1.5rem}
-.sday{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 3px;text-align:center;font-size:9px;font-weight:800;color:var(--muted)}
-.sday.done{background:var(--red);border-color:var(--red);color:#fff}
-.sday.today{border:2px solid var(--red);color:var(--red)}
-.sday .dot{font-size:14px;display:block;margin-bottom:2px}
+.sday{flex:1;border-radius:12px;padding:8px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid var(--border);background:var(--card)}
+.sday.done{background:linear-gradient(135deg,var(--red),var(--red-d));border-color:var(--red)}
+.sday.done .sday-day,.sday.done .sday-date,.sday.done .sday-status{color:#fff}
+.sday.today{border:2px solid var(--red);background:#fff5f6}
+.sday.today .sday-day{color:var(--red);font-weight:900}
+.sday.today .sday-status{color:var(--red)}
+.sday.missed{background:#fafafa;border-color:#eee}
+.sday.missed .sday-emoji{color:#ccc}
+.sday.missed .sday-status{color:#ccc}
+.sday.future{background:var(--sec);border-color:var(--border)}
+.sday.future .sday-status{color:var(--muted)}
+.sday-emoji{font-size:16px;line-height:1;display:block}
+.sday-day{font-size:10px;font-weight:900;color:var(--text);display:block}
+.sday-date{font-size:9px;font-weight:700;color:var(--muted);display:block}
+.sday-status{font-size:8px;font-weight:800;color:var(--muted);display:block;letter-spacing:-.3px;margin-top:1px}
 
 /* ── HOME QUESTS ── */
 .quest-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
@@ -403,7 +414,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
       <p class="slabel">⚔️ 오늘의 퀘스트</p>
       <div class="quest-list">
         <div class="qcard" onclick="switchTab('kana')">
-          <div class="qi" style="background:#ffeef0"><i class="ti ti-target" style="font-size:22px;color:var(--red)"></i></div>
+          <div class="qi" style="background:#ffeef0;font-size:24px">🎯</div>
           <div class="qinfo">
             <div class="qname">가나 마스터</div>
             <div class="qsub">10문제 맞추기</div>
@@ -412,7 +423,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
           <div class="qxp">+50 XP</div>
         </div>
         <div class="qcard" onclick="switchTab('myquiz')">
-          <div class="qi" style="background:#f0f0ff"><i class="ti ti-keyboard" style="font-size:22px;color:#6C5CE7"></i></div>
+          <div class="qi" style="background:#f0f0ff;font-size:24px">⌨️</div>
           <div class="qinfo">
             <div class="qname">타이핑 퀴즈</div>
             <div class="qsub">5문제 맞추기</div>
@@ -421,7 +432,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
           <div class="qxp">+50 XP</div>
         </div>
         <div class="qcard" onclick="switchTab('aichat')">
-          <div class="qi" style="background:#fff4e0"><i class="ti ti-message-chatbot" style="font-size:22px;color:#f39c12"></i></div>
+          <div class="qi" style="background:#fff4e0;font-size:24px">🤖</div>
           <div class="qinfo">
             <div class="qname">AI 대화</div>
             <div class="qsub">롤플레이 5회 대화</div>
@@ -769,9 +780,32 @@ function renderDailyGrammar(){
 
 // ══════════════ STREAK ══════════════
 function renderStreak(){
-  const days=['월','화','수','목','금','토','일'],ss=new Set(getStreakDays()),today=new Date();
-  const off=today.getDay()===0?-6:1-today.getDay();let h='';
-  for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()+off+i);const ds=d.toISOString().slice(0,10);const done=ss.has(ds),isTd=ds===today.toISOString().slice(0,10);h+=`<div class="sday${done?' done':''}${isTd&&!done?' today':''}"><span class="dot">${done?'🔥':'○'}</span>${days[i]}</div>`;}
+  const dayNames=['월','화','수','목','금','토','일'];
+  const ss=new Set(getStreakDays());
+  const today=new Date();
+  const todayStr=today.toISOString().slice(0,10);
+  const off=today.getDay()===0?-6:1-today.getDay();
+  let h='';
+  for(let i=0;i<7;i++){
+    const d=new Date(today);
+    d.setDate(today.getDate()+off+i);
+    const ds=d.toISOString().slice(0,10);
+    const done=ss.has(ds);
+    const isToday=ds===todayStr;
+    const isFuture=d>today&&!isToday;
+    const dateNum=d.getDate();
+    let cls='sday';
+    if(done)cls+=' done';
+    else if(isToday)cls+=' today';
+    else if(isFuture)cls+=' future';
+    else cls+=' missed';
+    h+=`<div class="${cls}">
+      <span class="sday-emoji">${done?'🔥':isToday?'⭐':isFuture?'○':'✕'}</span>
+      <span class="sday-day">${dayNames[i]}</span>
+      <span class="sday-date">${dateNum}일</span>
+      <span class="sday-status">${done?'출석':isToday?'오늘':isFuture?'예정':'미출석'}</span>
+    </div>`;
+  }
   document.getElementById('streak-row').innerHTML=h;
 }
 
