@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E84A5F;--red-d:#c0392b;--navy:#2A363B;--gold:#FDCB6E;--gold-t:#7d5a00;
+  --bg:#f7f4f0;--card:#fff;--text:#2A363B;--muted:#6b7280;
+  --border:rgba(0,0,0,0.08);--bh:rgba(232,74,95,0.35);
+  --ok-bg:#d4edda;--ok-t:#155724;--err-bg:#f8d7da;--err-t:#721c24;--sec:#f1ede8;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg)}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(42,54,59,0.92);backdrop-filter:blur(8px)}
+.overlay-box{background:var(--card);border-radius:24px;padding:2rem 1.5rem;width:92%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.overlay-title{font-size:26px;font-weight:900;color:var(--text);margin-bottom:4px}
+.overlay-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem}
+.ov-input{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--text);background:var(--sec);outline:none;margin-bottom:10px;transition:border-color .2s}
+.ov-input:focus{border-color:var(--red)}
+.ov-btn{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;transition:opacity .15s,transform .1s}
+.ov-btn:hover{opacity:.88}.ov-btn:active{transform:scale(.98)}
+.ov-err{font-size:12px;color:var(--red);font-weight:700;margin-top:6px;min-height:18px}
+.gate-kana{font-family:'Noto Sans JP',sans-serif;font-size:80px;font-weight:700;color:var(--red);display:block;margin:.5rem 0;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+.gate-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1rem 0}
+.gate-opt{padding:13px;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;background:var(--sec);color:var(--text);cursor:pointer;transition:all .15s}
+.gate-opt:hover{border-color:var(--red);color:var(--red)}
+.gate-opt.correct{background:var(--ok-bg);border-color:#28a745;color:var(--ok-t)}
+.gate-opt.wrong{background:var(--err-bg);border-color:#dc3545;color:var(--err-t)}
+.gate-fb{font-size:14px;font-weight:800;min-height:20px;margin-top:4px}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,var(--red),var(--red-d));padding:1.5rem 1.25rem 3.8rem;position:relative;overflow:hidden}
+.header::after{content:'🌸';position:absolute;font-size:150px;right:-24px;top:-24px;opacity:.07;pointer-events:none}
+.header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.logo{color:#fff}
+.logo-main{font-size:20px;font-weight:900;letter-spacing:-.5px;display:block}
+.logo-sub{font-size:11px;opacity:.7;margin-top:2px;display:block}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.user-chip{background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl-badge{background:var(--gold);color:var(--gold-t);font-size:11px;font-weight:900;padding:3px 10px;border-radius:20px}
+.xp-row{display:flex;align-items:center;gap:6px}
+.xp-bar{width:90px;height:7px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden}
+.xp-fill{height:100%;background:var(--gold);border-radius:10px;transition:width .5s}
+.xp-lbl{font-size:10px;color:rgba(255,255,255,.7)}
+
+/* ── NAV ── */
+.nav{display:flex;background:var(--navy);border-radius:0 0 20px 20px;margin:-2rem 1rem 0;overflow:hidden;position:relative;z-index:10;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.tab{flex:1;border:none;background:transparent;color:rgba(255,255,255,.4);font-family:'Nunito',sans-serif;font-size:9px;font-weight:800;cursor:pointer;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s,background .2s;letter-spacing:.2px}
+.tab i{font-size:20px}
+.tab.active{color:#fff;background:rgba(255,255,255,.12)}
+.tab:hover:not(.active){color:rgba(255,255,255,.7)}
+
+/* ── CONTENT ── */
+.content{padding:1.5rem 1rem 6rem}
+.section{display:none}.section.active{display:block}
+.slabel{font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px}
+
+/* ── DAILY CARD ── */
+.daily-card{background:linear-gradient(135deg,#1A8F8F,#0f6e56);border-radius:18px;padding:1.25rem;margin-bottom:1.5rem;position:relative;overflow:hidden;cursor:pointer}
+.daily-card::after{content:'';position:absolute;font-size:80px;right:-10px;bottom:-10px;opacity:.12}
+.daily-label{font-size:10px;font-weight:900;color:rgba(255,255,255,.7);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+.daily-kana{font-family:'Noto Sans JP',sans-serif;font-size:48px;font-weight:700;color:#fff;display:block;line-height:1.1}
+.daily-roman{font-size:16px;color:rgba(255,255,255,.8);font-weight:800;margin-top:4px}
+.daily-meaning{font-size:13px;color:rgba(255,255,255,.65);margin-top:2px}
+.daily-tag{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;margin-top:8px}
+
+/* ── DAILY GRAMMAR ── */
+.daily-gram{background:linear-gradient(135deg,#6C5CE7,#4834d4);border-radius:18px;padding:1.25rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.dg-label{font-size:10px;font-weight:900;color:rgba(255,255,255,.7);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+.dg-pattern{font-family:'Noto Sans JP',sans-serif;font-size:20px;font-weight:700;color:#fff;display:block}
+.dg-pronunciation{font-size:13px;color:rgba(255,255,255,.85);font-weight:800;margin-top:3px;letter-spacing:.3px}
+.dg-desc{font-size:13px;color:rgba(255,255,255,.7);margin-top:4px}
+.dg-ex{font-family:'Noto Sans JP',sans-serif;font-size:14px;color:rgba(255,255,255,.95);margin-top:10px;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px}
+.dg-ex-ro{font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;font-style:italic}
+.dg-ex-ko{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px}
+
+/* ── STREAK ── */
+.streak-row{display:flex;gap:5px;margin-bottom:1.5rem}
+.sday{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 3px;text-align:center;font-size:9px;font-weight:800;color:var(--muted)}
+.sday.done{background:var(--red);border-color:var(--red);color:#fff}
+.sday.today{border:2px solid var(--red);color:var(--red)}
+.sday .dot{font-size:14px;display:block;margin-bottom:2px}
+
+/* ── HOME QUESTS ── */
+.quest-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.qcard:hover{transform:translateY(-2px);box-shadow:0 4px 18px rgba(232,74,95,.12);border-color:var(--bh)}
+.qi{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.qinfo{flex:1;min-width:0}
+.qname{font-size:14px;font-weight:800}
+.qsub{font-size:12px;color:var(--muted);margin-top:2px}
+.prog-wrap{margin-top:6px}
+.prog-bar{height:5px;background:var(--sec);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;transition:width .5s}
+.prog-lbl{font-size:10px;color:var(--muted);margin-top:3px;font-weight:700}
+.qxp{font-size:12px;font-weight:900;color:var(--gold-t);background:#fdcb6e22;padding:5px 9px;border-radius:8px;flex-shrink:0}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap}
+.badge-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;text-align:center;min-width:72px;transition:transform .15s}
+.badge-item:not(.locked):hover{transform:scale(1.05)}
+.badge-item.locked{opacity:.32;border-style:dashed}
+.bi{font-size:28px;display:block}.bl{font-size:10px;font-weight:700;color:var(--muted);margin-top:4px}
+
+/* ── HOME CATEGORY GRID ── */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.cat-card{border-radius:16px;padding:1.1rem 1rem;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;border:none;text-align:left}
+.cat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.cat-card .cat-icon{font-size:32px;display:block;margin-bottom:8px}
+.cat-card .cat-name{font-size:14px;font-weight:900;color:#fff;display:block}
+.cat-card .cat-desc{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px;display:block}
+.cat-card .cat-badge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.25);color:#fff;font-size:9px;font-weight:900;padding:2px 7px;border-radius:10px;letter-spacing:.4px}
+.cat-kana{background:linear-gradient(135deg,#E84A5F,#c0392b)}
+.cat-vocab{background:linear-gradient(135deg,#1A8F8F,#0f6e56)}
+.cat-type{background:linear-gradient(135deg,#6C5CE7,#4834d4)}
+.cat-ai{background:linear-gradient(135deg,#f39c12,#d35400)}
+
+/* ── KANA ── */
+.score-row{display:flex;justify-content:center;gap:2rem;margin-bottom:1.25rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem}
+.score-item{text-align:center}
+.score-val{font-size:28px;font-weight:900}
+.score-lbl{font-size:10px;font-weight:700;color:var(--muted);margin-top:2px}
+.mode-tabs{display:flex;gap:6px;margin-bottom:1rem}
+.mode-btn{flex:1;padding:8px;border:2px solid var(--border);border-radius:10px;background:transparent;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;transition:all .15s}
+.mode-btn.active{border-color:var(--red);color:var(--red);background:#e84a5f0d}
+.kana-card{background:linear-gradient(135deg,var(--red),var(--red-d));border-radius:22px;padding:2.5rem 1.5rem 1.5rem;text-align:center;margin-bottom:1rem;box-shadow:0 8px 28px rgba(232,74,95,.3);position:relative;overflow:hidden}
+.kana-card::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);top:-50px;right:-50px}
+.kana-char{font-size:96px;font-family:'Noto Sans JP',sans-serif;font-weight:700;color:#fff;display:block;line-height:1.1;animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.4) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.kana-hint{color:rgba(255,255,255,.6);font-size:13px;font-weight:700;margin-top:10px}
+.choices-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.choice-btn{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:16px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:var(--text);cursor:pointer;transition:all .15s}
+.choice-btn:hover:not(:disabled){border-color:var(--red);color:var(--red);transform:scale(1.04)}
+.choice-btn.correct{background:var(--ok-bg);border-color:#28a745;color:var(--ok-t)}
+.choice-btn.wrong{background:var(--err-bg);border-color:#dc3545;color:var(--err-t)}
+.choice-btn:disabled{cursor:default}
+.feedback{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:15px;font-weight:800;margin-bottom:4px;padding:10px;transition:all .2s}
+.feedback.correct{background:var(--ok-bg);color:var(--ok-t)}
+.feedback.wrong{background:var(--err-bg);color:var(--err-t)}
+
+/* ── VOCAB ── */
+.search-bar{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;background:var(--card);color:var(--text);margin-bottom:10px;outline:none;transition:border-color .2s}
+.search-bar:focus{border-color:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.chip{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:800;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif}
+.chip.active{background:var(--red);border-color:var(--red);color:#fff}
+.vocab-list{display:flex;flex-direction:column;gap:7px}
+.vocab-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.vocab-card:hover{border-color:var(--bh);transform:translateX(3px)}
+.vkana{font-family:'Noto Sans JP',sans-serif;font-size:24px;font-weight:700;color:var(--red);min-width:55px;text-align:center}
+.vinfo{flex:1}
+.vroman{font-size:14px;font-weight:800}
+.vmeaning{font-size:12px;color:var(--muted);margin-top:1px}
+.vtag{font-size:10px;font-weight:900;padding:3px 9px;border-radius:7px;flex-shrink:0}
+.vn5{background:#d4edda;color:#155724}.vn4{background:#cce5ff;color:#004085}.vn3{background:#fff3cd;color:#856404}
+
+/* ── TYPING QUIZ ── */
+.tyquiz-header{margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.tyquiz-title{font-size:17px;font-weight:900;color:var(--text)}
+.tyquiz-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.ty-level-banner{background:linear-gradient(135deg,var(--navy),#3d5260);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.ty-lv-circle{width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.ty-lv-num{font-size:16px;font-weight:900;color:var(--gold);line-height:1}
+.ty-lv-txt{font-size:8px;color:rgba(255,255,255,.6);font-weight:800;letter-spacing:.5px}
+.ty-lv-info{flex:1}
+.ty-lv-name{font-size:13px;font-weight:900;color:#fff}
+.ty-lv-range{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.ty-lv-bar{height:5px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;margin-top:6px}
+.ty-lv-fill{height:100%;background:var(--gold);border-radius:10px;transition:width .5s}
+.ty-lv-xp{font-size:10px;color:rgba(255,255,255,.5);margin-top:3px}
+.tyquiz-score-row{display:flex;justify-content:center;gap:2rem;margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.9rem}
+.ty-daily-badge{display:inline-flex;align-items:center;gap:5px;background:#fff8e1;border:1.5px solid #fdcb6e;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:800;color:var(--gold-t);margin-bottom:10px}
+.ty-question-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.25rem;margin-bottom:12px}
+.ty-qnum{font-size:11px;font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.ty-gram-chip{display:inline-block;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle;background:#e8f4fd;color:#004085}
+.ty-sentence{font-family:'Noto Sans JP',sans-serif;font-size:18px;font-weight:700;color:var(--text);line-height:1.9;margin-bottom:4px}
+.ty-blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--red);color:var(--red);font-weight:900;text-align:center;padding:0 6px;letter-spacing:2px}
+.ty-hint-area{margin-bottom:12px}
+.ty-hint-toggle{display:flex;gap:6px;flex-wrap:wrap}
+.ty-hint-btn{padding:6px 12px;border-radius:20px;font-size:11px;font-weight:800;border:1.5px solid var(--border);background:var(--sec);color:var(--muted);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.ty-hint-btn:hover{border-color:var(--red);color:var(--red)}
+.ty-hint-box{margin-top:8px;border-radius:10px;padding:10px 13px;display:none;animation:slideDown .2s ease}
+.ty-hint-box.show{display:block}
+.ty-hint-box.keyword{background:#fff8e1;border:1px solid #fdcb6e}
+.ty-hint-box.pronun{background:#f0f4ff;border:1px solid #a0aee8}
+.ty-hint-box.firstchar{background:#f0fff4;border:1px solid #9ae6b4}
+.ty-hint-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.ty-hint-box.keyword .ty-hint-label{color:#856404}
+.ty-hint-box.pronun .ty-hint-label{color:#3730a3}
+.ty-hint-box.firstchar .ty-hint-label{color:#276749}
+.ty-hint-text{font-size:14px;font-weight:800;color:var(--text)}
+.ty-hint-text.jp{font-family:'Noto Sans JP',sans-serif}
+.ty-input-row{display:flex;gap:8px;align-items:center}
+.ty-input{flex:1;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-family:'Noto Sans JP','Nunito',sans-serif;font-size:16px;font-weight:700;color:var(--text);background:var(--sec);outline:none;transition:border-color .2s}
+.ty-input:focus{border-color:var(--red)}
+.ty-input.correct-border{border-color:#28a745;background:var(--ok-bg);color:var(--ok-t)}
+.ty-input.wrong-border{border-color:#dc3545;background:var(--err-bg);color:var(--err-t)}
+.ty-submit{padding:12px 18px;background:var(--red);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.ty-submit:hover{opacity:.88}.ty-submit:disabled{opacity:.4;cursor:not-allowed}
+.ty-result{margin-top:10px;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:800;display:none}
+.ty-result.show{display:block;animation:slideDown .2s ease}
+.ty-result.ok{background:var(--ok-bg);color:var(--ok-t)}.ty-result.ng{background:var(--err-bg);color:var(--err-t)}
+.ty-result-ans{font-family:'Noto Sans JP',sans-serif;font-size:16px;margin-top:6px;margin-bottom:2px}
+.ty-result-ro{font-size:12px;color:var(--muted);margin-bottom:2px;font-style:italic}
+.ty-result-ko{font-size:13px;color:var(--muted)}
+.ty-next-btn{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;margin-top:10px;transition:opacity .15s;display:none}
+.ty-next-btn.show{display:block}.ty-next-btn:hover{opacity:.85}
+
+/* ── AI CHAT ── */
+.ai-scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.scene-card{border-radius:16px;padding:1rem;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid transparent;text-align:left;position:relative;overflow:hidden}
+.scene-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.scene-card.active{border-color:var(--red);box-shadow:0 0 0 3px rgba(232,74,95,.18)}
+.scene-emoji{font-size:30px;display:block;margin-bottom:6px}
+.scene-name{font-size:13px;font-weight:900;color:var(--text);display:block}
+.scene-desc{font-size:11px;color:var(--muted);margin-top:2px;display:block}
+.scene-lv{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;padding:2px 6px;border-radius:8px;background:var(--sec);color:var(--muted)}
+.scene-card.locked-scene{opacity:.45;cursor:not-allowed}
+.scene-card.locked-scene:hover{transform:none;box-shadow:none}
+
+.ai-chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 280px);min-height:320px}
+.ai-chat-header{background:var(--card);border:1px solid var(--border);border-radius:14px 14px 0 0;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.ai-chat-scene-name{font-size:13px;font-weight:900;color:var(--text)}
+.ai-chat-scene-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.ai-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--red-d));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;background:var(--sec);display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:80%;animation:slideDown .2s ease}
+.chat-msg.ai{align-self:flex-start}
+.chat-msg.user{align-self:flex-end}
+.msg-bubble{padding:10px 14px;border-radius:18px;font-size:14px;font-weight:700;line-height:1.5}
+.chat-msg.ai .msg-bubble{background:var(--card);color:var(--text);border-radius:4px 18px 18px 18px;font-family:'Noto Sans JP','Nunito',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.chat-msg.user .msg-bubble{background:var(--red);color:#fff;border-radius:18px 18px 4px 18px}
+.msg-translation{font-size:11px;color:var(--muted);margin-top:4px;padding:0 4px;font-style:italic}
+.msg-correction{font-size:11px;background:#fff8e1;border:1px solid #fdcb6e;border-radius:8px;padding:5px 9px;margin-top:5px;color:#856404;font-weight:700}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 4px}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:12px 16px;background:var(--card);border-radius:4px 18px 18px 18px;width:fit-content;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:typingBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.chat-input-row{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+.chat-input{flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:20px;font-family:'Noto Sans JP','Nunito',sans-serif;font-size:14px;color:var(--text);background:var(--sec);outline:none;resize:none;max-height:80px;transition:border-color .2s;font-weight:600}
+.chat-input:focus{border-color:var(--red)}
+.chat-send{width:40px;height:40px;border-radius:50%;background:var(--red);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:opacity .15s,transform .1s}
+.chat-send:hover{opacity:.88}.chat-send:active{transform:scale(.92)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+.chat-hint-row{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0;background:var(--card);border:1px solid var(--border);border-top:none}
+.chat-hint-chip{padding:4px 10px;border-radius:14px;font-size:11px;font-weight:800;border:1.5px solid var(--border);background:var(--sec);color:var(--muted);cursor:pointer;font-family:'Noto Sans JP','Nunito',sans-serif;transition:all .15s}
+.chat-hint-chip:hover{border-color:var(--red);color:var(--red)}
+.ai-back-btn{display:flex;align-items:center;gap:6px;padding:0;border:none;background:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:12px;transition:color .15s}
+.ai-back-btn:hover{color:var(--red)}
+.ai-level-lock{text-align:center;padding:2rem 1rem;color:var(--muted);font-weight:700;font-size:14px}
+.ai-level-lock i{font-size:48px;display:block;margin-bottom:10px;color:var(--border)}
+
+/* ── LEVEL UP TOAST ── */
+.lvlup-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,var(--gold),#f39c12);border-radius:22px;padding:2rem 2.5rem;text-align:center;z-index:2000;transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 12px 48px rgba(0,0,0,.3)}
+.lvlup-toast.show{transform:translate(-50%,-50%) scale(1)}
+.lvlup-emoji{font-size:48px}.lvlup-title{font-size:24px;font-weight:900;color:#fff;margin-top:8px}
+.lvlup-sub{font-size:14px;color:rgba(255,255,255,.85);margin-top:4px}
+
+.primary-btn{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:13px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;transition:opacity .15s,transform .1s}
+.primary-btn:hover:not(:disabled){opacity:.88}.primary-btn:active:not(:disabled){transform:scale(.98)}
+.primary-btn:disabled{opacity:.35;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- LOGIN -->
+<div class="overlay" id="ov-login">
+  <div class="overlay-box">
+    <div style="font-size:48px;margin-bottom:8px">🎌</div>
+    <div class="overlay-title">日本語 Quest</div>
+    <div class="overlay-sub">아이디를 입력하고 시작하세요</div>
+    <input class="ov-input" id="login-input" type="text" placeholder="예: sakura123" maxlength="20" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="ov-btn" onclick="doLogin()">시작하기 🚀</button>
+    <div class="ov-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- GATE QUIZ -->
+<div class="overlay" id="ov-gate" style="display:none">
+  <div class="overlay-box">
+    <div class="overlay-sub" style="margin-bottom:4px">🔐 오늘의 입장 퀴즈</div>
+    <div class="overlay-title" style="font-size:18px;margin-bottom:12px">이 문자는 뭐예요?</div>
+    <span class="gate-kana" id="gate-char">あ</span>
+    <div class="gate-opts" id="gate-opts"></div>
+    <div class="gate-fb" id="gate-fb"></div>
+  </div>
+</div>
+
+<!-- LEVEL UP TOAST -->
+<div class="lvlup-toast" id="lvlup-toast">
+  <div class="lvlup-emoji">🎉</div>
+  <div class="lvlup-title" id="lvlup-title">레벨 업!</div>
+  <div class="lvlup-sub" id="lvlup-sub">Lv.2 달성!</div>
+</div>
+
+<!-- MAIN -->
+<div id="main-app" style="display:none">
+  <div class="header">
+    <div class="header-row">
+      <div class="logo">
+        <span class="logo-main">日本語 Quest</span>
+        <span class="logo-sub" id="header-greeting">안녕하세요!</span>
+      </div>
+      <div class="hdr-right">
+        <div class="user-chip" id="user-chip">user</div>
+        <div class="lvl-badge" id="lvl-badge">Lv.1</div>
+        <div class="xp-row">
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+          <span class="xp-lbl" id="xp-lbl">0 XP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="tab active" onclick="switchTab('home')">
+      <i class="ti ti-home-2"></i>홈
+    </button>
+    <button class="tab" onclick="switchTab('kana')">
+      <i class="ti ti-alphabet-japanese"></i>가나
+    </button>
+    <button class="tab" onclick="switchTab('vocab')">
+      <i class="ti ti-vocabulary"></i>단어
+    </button>
+    <button class="tab" onclick="switchTab('myquiz')">
+      <i class="ti ti-keyboard"></i>타이핑
+    </button>
+    <button class="tab" onclick="switchTab('aichat')">
+      <i class="ti ti-message-chatbot"></i>AI대화
+    </button>
+  </nav>
+
+  <div class="content">
+
+    <!-- HOME -->
+    <div id="sec-home" class="section active">
+      <p class="slabel">🃏 오늘의 단어 카드</p>
+      <div class="daily-card" id="daily-card"></div>
+      <p class="slabel">📖 오늘의 문법</p>
+      <div class="daily-gram" id="daily-gram"></div>
+      <p class="slabel">🔥 출석 스트릭</p>
+      <div class="streak-row" id="streak-row"></div>
+      <p class="slabel">📚 학습 카테고리</p>
+      <div class="cat-grid">
+        <div class="cat-card cat-kana" onclick="switchTab('kana')">
+          <span class="cat-icon">あ</span>
+          <span class="cat-name">히라가나 · 카타카나</span>
+          <span class="cat-desc">문자 읽기 퀴즈</span>
+          <span class="cat-badge">ALL LV</span>
+        </div>
+        <div class="cat-card cat-vocab" onclick="switchTab('vocab')">
+          <span class="cat-icon">📖</span>
+          <span class="cat-name">단어장</span>
+          <span class="cat-desc">N5~N3 필수 단어</span>
+          <span class="cat-badge">ALL LV</span>
+        </div>
+        <div class="cat-card cat-type" onclick="switchTab('myquiz')">
+          <span class="cat-icon">⌨️</span>
+          <span class="cat-name">타이핑 퀴즈</span>
+          <span class="cat-desc">빈칸 직접 입력</span>
+          <span class="cat-badge">LV 1+</span>
+        </div>
+        <div class="cat-card cat-ai" onclick="switchTab('aichat')">
+          <span class="cat-icon">🤖</span>
+          <span class="cat-name">AI 롤플레이</span>
+          <span class="cat-desc">상황별 일본어 대화</span>
+          <span class="cat-badge">LV 3+</span>
+        </div>
+      </div>
+      <p class="slabel">⚔️ 오늘의 퀘스트</p>
+      <div class="quest-list">
+        <div class="qcard" onclick="switchTab('kana')">
+          <div class="qi" style="background:#ffeef0"><i class="ti ti-target" style="font-size:22px;color:var(--red)"></i></div>
+          <div class="qinfo">
+            <div class="qname">가나 마스터</div>
+            <div class="qsub">10문제 맞추기</div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" id="prog-kana" style="width:0%;background:var(--red)"></div></div><div class="prog-lbl" id="prog-kana-lbl">0 / 10</div></div>
+          </div>
+          <div class="qxp">+50 XP</div>
+        </div>
+        <div class="qcard" onclick="switchTab('myquiz')">
+          <div class="qi" style="background:#f0f0ff"><i class="ti ti-keyboard" style="font-size:22px;color:#6C5CE7"></i></div>
+          <div class="qinfo">
+            <div class="qname">타이핑 퀴즈</div>
+            <div class="qsub">5문제 맞추기</div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" id="prog-mq" style="width:0%;background:#6C5CE7"></div></div><div class="prog-lbl" id="prog-mq-lbl">0 / 5</div></div>
+          </div>
+          <div class="qxp">+50 XP</div>
+        </div>
+        <div class="qcard" onclick="switchTab('aichat')">
+          <div class="qi" style="background:#fff4e0"><i class="ti ti-message-chatbot" style="font-size:22px;color:#f39c12"></i></div>
+          <div class="qinfo">
+            <div class="qname">AI 대화</div>
+            <div class="qsub">롤플레이 5회 대화</div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" id="prog-chat" style="width:0%;background:#f39c12"></div></div><div class="prog-lbl" id="prog-chat-lbl">0 / 5</div></div>
+          </div>
+          <div class="qxp">+60 XP</div>
+        </div>
+      </div>
+      <p class="slabel">🏅 뱃지</p>
+      <div class="badge-row" id="badge-row"></div>
+    </div>
+
+    <!-- KANA -->
+    <div id="sec-kana" class="section">
+      <div class="mode-tabs">
+        <button class="mode-btn active" onclick="setMode(this,'hiragana')">히라가나</button>
+        <button class="mode-btn" onclick="setMode(this,'katakana')">카타카나</button>
+        <button class="mode-btn" onclick="setMode(this,'mix')">혼합</button>
+      </div>
+      <div class="score-row">
+        <div class="score-item"><div class="score-val" id="sc-correct">0</div><div class="score-lbl">정답</div></div>
+        <div class="score-item"><div class="score-val" id="sc-streak">0</div><div class="score-lbl">연속 🔥</div></div>
+        <div class="score-item"><div class="score-val" id="sc-total">0</div><div class="score-lbl">총 문제</div></div>
+      </div>
+      <div class="kana-card">
+        <span class="kana-char" id="kana-char">あ</span>
+        <div class="kana-hint">이 문자의 읽는 법은?</div>
+      </div>
+      <div class="choices-grid" id="choices-grid"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- VOCAB -->
+    <div id="sec-vocab" class="section">
+      <input class="search-bar" type="text" id="vocab-input" placeholder="🔍  단어 검색..." oninput="renderVocab()">
+      <div class="chips">
+        <button class="chip active" onclick="filterChip(this,'all')">전체</button>
+        <button class="chip" onclick="filterChip(this,'N5')">N5</button>
+        <button class="chip" onclick="filterChip(this,'N4')">N4</button>
+        <button class="chip" onclick="filterChip(this,'N3')">N3</button>
+      </div>
+      <div class="vocab-list" id="vocab-list"></div>
+    </div>
+
+    <!-- TYPING QUIZ -->
+    <div id="sec-myquiz" class="section">
+      <div class="tyquiz-header">
+        <i class="ti ti-keyboard" style="font-size:24px;color:#6C5CE7;flex-shrink:0"></i>
+        <div><div class="tyquiz-title">타이핑 문법 퀴즈</div><div class="tyquiz-sub">빈칸에 일본어를 직접 입력하세요</div></div>
+      </div>
+      <div class="ty-level-banner" id="ty-level-banner"></div>
+      <div class="tyquiz-score-row">
+        <div class="score-item"><div class="score-val" id="ty-correct">0</div><div class="score-lbl">정답</div></div>
+        <div class="score-item"><div class="score-val" id="ty-total">0</div><div class="score-lbl">총 문제</div></div>
+        <div class="score-item"><div class="score-val" id="ty-streak">0</div><div class="score-lbl">연속 🔥</div></div>
+      </div>
+      <div id="tyquiz-wrap"></div>
+    </div>
+
+    <!-- AI CHAT -->
+    <div id="sec-aichat" class="section">
+      <div id="scene-select-view">
+        <p class="slabel" style="margin-bottom:12px">🎭 상황을 선택하세요</p>
+        <div class="ai-scene-grid" id="scene-grid"></div>
+      </div>
+      <div id="chat-view" style="display:none">
+        <button class="ai-back-btn" onclick="backToScenes()">
+          <i class="ti ti-arrow-left"></i> 상황 선택으로
+        </button>
+        <div class="ai-chat-wrap">
+          <div class="ai-chat-header" id="chat-header"></div>
+          <div class="chat-msgs" id="chat-msgs"></div>
+          <div class="chat-hint-row" id="chat-hints"></div>
+          <div class="chat-input-row">
+            <textarea class="chat-input" id="chat-input" placeholder="일본어로 입력하세요..." rows="1"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+              oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+            <button class="chat-send" id="chat-send-btn" onclick="sendChat()">
+              <i class="ti ti-send"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════ DATA ══════════════
+const HIRAGANA=[
+  {c:'あ',r:'a'},{c:'い',r:'i'},{c:'う',r:'u'},{c:'え',r:'e'},{c:'お',r:'o'},
+  {c:'か',r:'ka'},{c:'き',r:'ki'},{c:'く',r:'ku'},{c:'け',r:'ke'},{c:'こ',r:'ko'},
+  {c:'さ',r:'sa'},{c:'し',r:'shi'},{c:'す',r:'su'},{c:'せ',r:'se'},{c:'そ',r:'so'},
+  {c:'た',r:'ta'},{c:'ち',r:'chi'},{c:'つ',r:'tsu'},{c:'て',r:'te'},{c:'と',r:'to'},
+  {c:'な',r:'na'},{c:'に',r:'ni'},{c:'ぬ',r:'nu'},{c:'ね',r:'ne'},{c:'の',r:'no'},
+  {c:'は',r:'ha'},{c:'ひ',r:'hi'},{c:'ふ',r:'fu'},{c:'へ',r:'he'},{c:'ほ',r:'ho'},
+  {c:'ま',r:'ma'},{c:'み',r:'mi'},{c:'む',r:'mu'},{c:'め',r:'me'},{c:'も',r:'mo'},
+  {c:'や',r:'ya'},{c:'ゆ',r:'yu'},{c:'よ',r:'yo'},
+  {c:'ら',r:'ra'},{c:'り',r:'ri'},{c:'る',r:'ru'},{c:'れ',r:'re'},{c:'ろ',r:'ro'},
+  {c:'わ',r:'wa'},{c:'を',r:'wo'},{c:'ん',r:'n'},
+];
+const KATAKANA=[
+  {c:'ア',r:'a'},{c:'イ',r:'i'},{c:'ウ',r:'u'},{c:'エ',r:'e'},{c:'オ',r:'o'},
+  {c:'カ',r:'ka'},{c:'キ',r:'ki'},{c:'ク',r:'ku'},{c:'ケ',r:'ke'},{c:'コ',r:'ko'},
+  {c:'サ',r:'sa'},{c:'シ',r:'shi'},{c:'ス',r:'su'},{c:'セ',r:'se'},{c:'ソ',r:'so'},
+  {c:'タ',r:'ta'},{c:'チ',r:'chi'},{c:'ツ',r:'tsu'},{c:'テ',r:'te'},{c:'ト',r:'to'},
+  {c:'ナ',r:'na'},{c:'ニ',r:'ni'},{c:'ヌ',r:'nu'},{c:'ネ',r:'ne'},{c:'ノ',r:'no'},
+  {c:'ハ',r:'ha'},{c:'ヒ',r:'hi'},{c:'フ',r:'fu'},{c:'ヘ',r:'he'},{c:'ホ',r:'ho'},
+  {c:'マ',r:'ma'},{c:'ミ',r:'mi'},{c:'ム',r:'mu'},{c:'メ',r:'me'},{c:'モ',r:'mo'},
+  {c:'ヤ',r:'ya'},{c:'ユ',r:'yu'},{c:'ヨ',r:'yo'},
+  {c:'ラ',r:'ra'},{c:'リ',r:'ri'},{c:'ル',r:'ru'},{c:'レ',r:'re'},{c:'ロ',r:'ro'},
+  {c:'ワ',r:'wa'},{c:'ヲ',r:'wo'},{c:'ン',r:'n'},
+];
+const VOCAB=[
+  {k:'ありがとう',r:'Arigatou',m:'감사합니다',l:'N5'},
+  {k:'すみません',r:'Sumimasen',m:'실례합니다',l:'N5'},
+  {k:'はじめまして',r:'Hajimemashite',m:'처음 뵙겠습니다',l:'N5'},
+  {k:'たべもの',r:'Tabemono',m:'음식',l:'N5'},
+  {k:'のみもの',r:'Nomimono',m:'음료',l:'N5'},
+  {k:'でんしゃ',r:'Densha',m:'전철',l:'N5'},
+  {k:'かいもの',r:'Kaimono',m:'쇼핑',l:'N5'},
+  {k:'にほんご',r:'Nihongo',m:'일본어',l:'N5'},
+  {k:'がくせい',r:'Gakusei',m:'학생',l:'N5'},
+  {k:'せんせい',r:'Sensei',m:'선생님',l:'N5'},
+  {k:'びょういん',r:'Byouin',m:'병원',l:'N4'},
+  {k:'れんらく',r:'Renraku',m:'연락',l:'N4'},
+  {k:'しゅっちょう',r:'Shucchou',m:'출장',l:'N4'},
+  {k:'よやく',r:'Yoyaku',m:'예약',l:'N4'},
+  {k:'けいけん',r:'Keiken',m:'경험',l:'N3'},
+  {k:'かんきょう',r:'Kankyou',m:'환경',l:'N3'},
+  {k:'もんだい',r:'Mondai',m:'문제',l:'N3'},
+  {k:'しゅみ',r:'Shumi',m:'취미',l:'N5'},
+  {k:'りょこう',r:'Ryokou',m:'여행',l:'N5'},
+  {k:'てんき',r:'Tenki',m:'날씨',l:'N5'},
+];
+const GRAMMAR=[
+  {p:'〜は〜です',pr:'~wa ~desu',d:'기본 서술문',l:'N5',bc:'#d4edda',tc:'#155724',ex:[{jp:'わたしは がくせい です。',ro:'Watashi wa gakusei desu.',ko:'저는 학생입니다.'}]},
+  {p:'〜が好きです',pr:'~ga suki desu',d:'좋아한다는 표현',l:'N5',bc:'#d4edda',tc:'#155724',ex:[{jp:'ラーメンが すきです。',ro:'Raamen ga suki desu.',ko:'라멘을 좋아합니다.'}]},
+  {p:'〜てください',pr:'~te kudasai',d:'부탁/요청 표현',l:'N5',bc:'#d4edda',tc:'#155724',ex:[{jp:'ここに かいて ください。',ro:'Koko ni kaite kudasai.',ko:'여기에 써 주세요.'}]},
+  {p:'〜たことがある',pr:'~ta koto ga aru',d:'경험 표현',l:'N4',bc:'#cce5ff',tc:'#004085',ex:[{jp:'にほんへ いった ことが あります。',ro:'Nihon e itta koto ga arimasu.',ko:'일본에 가본 적이 있습니다.'}]},
+  {p:'〜ながら',pr:'~nagara',d:'동시 진행 표현',l:'N4',bc:'#cce5ff',tc:'#004085',ex:[{jp:'おんがくを きき ながら べんきょうします。',ro:'Ongaku wo kiki nagara benkyou shimasu.',ko:'음악을 들으면서 공부합니다.'}]},
+  {p:'〜ば〜ほど',pr:'~ba ~hodo',d:'비례 표현',l:'N3',bc:'#fff3cd',tc:'#856404',ex:[{jp:'よめば よむほど おもしろい。',ro:'Yomeba yomu hodo omoshiroi.',ko:'읽을수록 재미있다.'}]},
+  {p:'〜てしまう',pr:'~te shimau',d:'완료/후회 표현',l:'N4',bc:'#cce5ff',tc:'#004085',ex:[{jp:'わすれて しまいました。',ro:'Wasurete shimaimashita.',ko:'잊어버리고 말았습니다.'}]},
+  {p:'〜らしい',pr:'~rashii',d:'추측/소문 표현',l:'N3',bc:'#fff3cd',tc:'#856404',ex:[{jp:'かれは がくせい らしい。',ro:'Kare wa gakusei rashii.',ko:'그는 학생인 것 같다.'}]},
+  {p:'〜はずだ',pr:'~hazu da',d:'당연히 ~일 것이다',l:'N3',bc:'#fff3cd',tc:'#856404',ex:[{jp:'かれは くる はずだ。',ro:'Kare wa kuru hazu da.',ko:'그는 올 것이다.'}]},
+  {p:'〜ことにする',pr:'~koto ni suru',d:'결심 표현',l:'N4',bc:'#cce5ff',tc:'#004085',ex:[{jp:'まいにち うんどう する ことに した。',ro:'Mainichi undou suru koto ni shita.',ko:'매일 운동하기로 했다.'}]},
+  {p:'〜ておく',pr:'~te oku',d:'미리 해두는 표현',l:'N4',bc:'#cce5ff',tc:'#004085',ex:[{jp:'よやくして おきます。',ro:'Yoyaku shite okimasu.',ko:'미리 예약해 둡니다.'}]},
+  {p:'〜ものだ',pr:'~mono da',d:'당연함/그리움 표현',l:'N2',bc:'#f8d7da',tc:'#721c24',ex:[{jp:'こどもは なく ものだ。',ro:'Kodomo wa naku mono da.',ko:'아이는 우는 법이다.'}]},
+  {p:'〜にもかかわらず',pr:'~ni mo kakawarazu',d:'~임에도 불구하고',l:'N2',bc:'#f8d7da',tc:'#721c24',ex:[{jp:'あめにもかかわらず、きた。',ro:'Ame ni mo kakawarazu, kita.',ko:'비가 왔음에도 불구하고 왔다.'}]},
+  {p:'〜さえ〜ば',pr:'~sae ~ba',d:'~만 하면 표현',l:'N2',bc:'#f8d7da',tc:'#721c24',ex:[{jp:'あなた さえ いれば いい。',ro:'Anata sae ireba ii.',ko:'당신만 있으면 된다.'}]},
+];
+
+// AI 롤플레이 씬 정의
+const SCENES=[
+  {id:'cafe',emoji:'☕',name:'카페',desc:'주문하고 대화하기',color:'#f1ede8',minLv:1,
+   system:`You are a friendly Japanese cafe staff member. The student is a customer ordering at a Japanese cafe. 
+Speak in natural Japanese (using hiragana/katakana/simple kanji). Keep sentences short and simple for learners.
+After each student message: 1) Reply naturally in Japanese as the cafe staff, 2) On a new line add "【한국어】" followed by Korean translation of your reply, 3) If the student made a grammar/vocabulary mistake, add "【교정】" with the correction in Korean.
+Start the conversation by greeting the customer and asking for their order. Level: beginner-friendly N5.
+Suggest useful phrases at the end of your FIRST message in format: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['コーヒーをください。','いくらですか？','ありがとうございます。']},
+  {id:'airport',emoji:'✈️',name:'공항',desc:'체크인 & 탑승',color:'#e8f4fd',minLv:3,
+   system:`You are a Japanese airport check-in staff member. The student is a passenger checking in for a flight to Tokyo.
+Speak in natural Japanese. After each student message: 1) Reply in Japanese as airport staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if there's a mistake.
+Ask for passport and seat preference to start. Keep it realistic but learner-friendly.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['パスポートをどうぞ。','窓側の席をお願いします。','荷物を預けたいです。']},
+  {id:'shopping',emoji:'🛍️',name:'쇼핑',desc:'옷 가게에서 쇼핑',color:'#f9e8fd',minLv:3,
+   system:`You are a helpful Japanese clothing store staff member. The student is shopping for clothes.
+Speak naturally in Japanese. After each student message: 1) Reply as store staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if needed.
+Start by greeting and asking what the student is looking for. Be friendly and suggest items.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['これを試着してもいいですか？','Mサイズはありますか？','これはいくらですか？']},
+  {id:'restaurant',emoji:'🍣',name:'레스토랑',desc:'일식당에서 식사',color:'#fef3e8',minLv:3,
+   system:`You are a Japanese restaurant staff at a sushi restaurant. The student is dining in.
+Speak in natural Japanese. After each student message: 1) Reply as restaurant staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if there's an error.
+Start by seating the customer and giving the menu. Ask for orders, handle requests naturally.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['おすすめは何ですか？','お会計をお願いします。','おいしかったです！']},
+  {id:'hotel',emoji:'🏨',name:'호텔',desc:'호텔 체크인',color:'#e8fdf4',minLv:5,
+   system:`You are a Japanese hotel front desk staff member. The student is checking into a hotel.
+Speak in natural, polite Japanese (using です/ます form). After each student message: 1) Reply as hotel staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" if correction is needed.
+Start the check-in process: ask for reservation name, verify booking, give room key.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['予約した〇〇です。','朝食は何時からですか？','チェックアウトは何時ですか？']},
+  {id:'hospital',emoji:'🏥',name:'병원',desc:'진료 접수 및 상담',color:'#fde8e8',minLv:7,
+   system:`You are a Japanese hospital receptionist and then a doctor. The student is a patient visiting the hospital.
+Speak in natural Japanese. After each student message: 1) Reply as hospital staff/doctor, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" for errors.
+Start at reception: ask symptoms, register, then move to the doctor's consultation.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['頭が痛いです。','熱があります。','薬をください。']},
+  {id:'station',emoji:'🚉',name:'기차역',desc:'표 구입 & 길 묻기',color:'#e8edf8',minLv:5,
+   system:`You are a Japanese train station staff member at the ticket counter. The student needs help buying tickets and finding their way.
+Speak in natural Japanese. After each student message: 1) Reply as station staff, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" for mistakes.
+Start by asking where the student wants to go. Help with tickets and directions.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['東京まで一枚ください。','何番線ですか？','乗り換えはどこですか？']},
+  {id:'school',emoji:'🏫',name:'학교',desc:'선생님과 면담',color:'#f3f8e8',minLv:10,
+   system:`You are a Japanese school teacher. The student is having a meeting about their studies and progress.
+Speak in natural, slightly formal Japanese. After each student message: 1) Reply as the teacher, 2) Add "【한국어】" Korean translation, 3) Add "【교정】" for errors.
+Start the meeting warmly, ask about how studies are going, give encouragement.
+Suggest phrases: 【힌트】phrase1 | phrase2 | phrase3`,
+   hints:['先生、質問があります。','宿題がわかりません。','もう一度説明してください。']},
+];
+
+// 레벨 시스템
+const LEVEL_XP=[];
+for(let i=1;i<=50;i++)LEVEL_XP.push(Math.round(50*i*(i+1)));
+const LEVEL_NAMES=['입문자','초보자','견습생','기초 학습자','기초 마스터','초급자','초급 마스터','중급 준비','중급자','중급 마스터','N4 입문','N4 학습자','N4 준비생','N4 수험자','N4 마스터','N3 입문','N3 학습자','N3 준비생','N3 수험자','N3 마스터','N2 입문','N2 학습자','N2 준비생','N2 수험자','N2 마스터','상급 도전자','상급 학습자','상급 준비생','상급 수험자','상급 마스터','N1 입문','N1 학습자','N1 준비생','N1 수험자','N1 마스터','고급 도전자','고급 학습자','고급 준비생','고급 수험자','고급 마스터','달인 입문','달인 학습자','달인 준비생','달인 수험자','달인 마스터','전문가','전문가 II','전문가 III','전문가 IV','日本語 マスター'];
+
+// Typing quiz data (carried over)
+const TYQUIZ_ALL=[
+  {sentence:'わたし（　）がくせいです。',hint:'주제를 나타내는 조사',pronun:'wa',answers:['は'],grammar:'〜は〜です',full:{jp:'わたしはがくせいです。',ro:'Watashi wa gakusei desu.',ko:'저는 학생입니다.'},minLv:1},
+  {sentence:'これ（　）ほんです。',hint:'주제 조사',pronun:'wa',answers:['は'],grammar:'〜は〜です',full:{jp:'これはほんです。',ro:'Kore wa hon desu.',ko:'이것은 책입니다.'},minLv:1},
+  {sentence:'ラーメン（　）すきです。',hint:'좋아함의 대상 조사',pronun:'ga',answers:['が'],grammar:'〜が好きです',full:{jp:'ラーメンがすきです。',ro:'Raamen ga suki desu.',ko:'라멘을 좋아합니다.'},minLv:1},
+  {sentence:'ここに かいて（　）。',hint:'부탁/요청 (~해주세요)',pronun:'kudasai',answers:['ください','下さい'],grammar:'〜てください',full:{jp:'ここにかいてください。',ro:'Koko ni kaite kudasai.',ko:'여기에 써 주세요.'},minLv:1},
+  {sentence:'まって（　）。',hint:'기다려 주세요',pronun:'kudasai',answers:['ください'],grammar:'〜てください',full:{jp:'まってください。',ro:'Matte kudasai.',ko:'기다려 주세요.'},minLv:2},
+  {sentence:'がっこう（　）いきます。',hint:'방향/목적지를 나타내는 조사',pronun:'ni/e',answers:['に','へ'],grammar:'〜に/へ行く',full:{jp:'がっこうにいきます。',ro:'Gakkou ni ikimasu.',ko:'학교에 갑니다.'},minLv:2},
+  {sentence:'コーヒー（　）のみます。',hint:'동작의 대상 조사',pronun:'wo',answers:['を'],grammar:'〜を〜する',full:{jp:'コーヒーをのみます。',ro:'Koohii wo nomimasu.',ko:'커피를 마십니다.'},minLv:2},
+  {sentence:'ともだち（　）えいがをみました。',hint:'함께 하는 상대 조사',pronun:'to',answers:['と'],grammar:'〜と〜する',full:{jp:'ともだちとえいがをみました。',ro:'Tomodachi to eiga wo mimashita.',ko:'친구와 영화를 봤습니다.'},minLv:3},
+  {sentence:'にほんへ いった こと（　）あります。',hint:'경험 표현의 조사',pronun:'ga',answers:['が'],grammar:'〜たことがある',full:{jp:'にほんへいったことがあります。',ro:'Nihon e itta koto ga arimasu.',ko:'일본에 가본 적이 있습니다.'},minLv:5},
+  {sentence:'おんがくをきき（　）べんきょうします。',hint:'~하면서 (동시동작)',pronun:'nagara',answers:['ながら'],grammar:'〜ながら',full:{jp:'おんがくをききながらべんきょうします。',ro:'Ongaku wo kiki nagara benkyou shimasu.',ko:'음악을 들으면서 공부합니다.'},minLv:6},
+  {sentence:'わすれて（　）いました。',hint:'~해버렸다 (완료/후회)',pronun:'shimai',answers:['しまい','しまって'],grammar:'〜てしまう',full:{jp:'わすれてしまいました。',ro:'Wasurete shimaimashita.',ko:'잊어버리고 말았습니다.'},minLv:7},
+  {sentence:'よやくして（　）ます。',hint:'미리 해두다',pronun:'oki',answers:['おき'],grammar:'〜ておく',full:{jp:'よやくしておきます。',ro:'Yoyaku shite okimasu.',ko:'미리 예약해 둡니다.'},minLv:8},
+  {sentence:'まいにちうんどうする ことに（　）。',hint:'~하기로 했다 (결심)',pronun:'shita',answers:['した','しました'],grammar:'〜ことにする',full:{jp:'まいにちうんどうすることにした。',ro:'Mainichi undou suru koto ni shita.',ko:'매일 운동하기로 했다.'},minLv:9},
+  {sentence:'よめ（　）よむほどおもしろい。',hint:'~하면 (~ば 조건형)',pronun:'ba',answers:['ば'],grammar:'〜ば〜ほど',full:{jp:'よめばよむほどおもしろい。',ro:'Yomeba yomu hodo omoshiroi.',ko:'읽을수록 재미있다.'},minLv:10},
+  {sentence:'かれは がくせい（　）。',hint:'~인 것 같다 (추측/전문)',pronun:'rashii',answers:['らしい'],grammar:'〜らしい',full:{jp:'かれはがくせいらしい。',ro:'Kare wa gakusei rashii.',ko:'그는 학생인 것 같다.'},minLv:11},
+  {sentence:'かれは くる（　）だ。',hint:'당연히 ~일 것이다',pronun:'hazu',answers:['はず'],grammar:'〜はずだ',full:{jp:'かれはくるはずだ。',ro:'Kare wa kuru hazu da.',ko:'그는 올 것이다.'},minLv:12},
+  {sentence:'あめ（　）もかかわらず、きた。',hint:'~임에도 불구하고',pronun:'ni mo',answers:['に','にも'],grammar:'〜にもかかわらず',full:{jp:'あめにもかかわらず、きた。',ro:'Ame ni mo kakawarazu, kita.',ko:'비가 왔음에도 불구하고 왔다.'},minLv:15},
+  {sentence:'こどもは なく（　）だ。',hint:'당연함/그리움 표현',pronun:'mono',answers:['もの'],grammar:'〜ものだ',full:{jp:'こどもはなくものだ。',ro:'Kodomo wa naku mono da.',ko:'아이는 우는 법이다.'},minLv:16},
+  {sentence:'あなた（　）いれば いい。',hint:'~만 있으면 (강조)',pronun:'sae',answers:['さえ'],grammar:'〜さえ〜ば',full:{jp:'あなたさえいればいい。',ro:'Anata sae ireba ii.',ko:'당신만 있으면 된다.'},minLv:17},
+  {sentence:'しけんに うかる（　）に べんきょうした。',hint:'~하기 위해서',pronun:'you',answers:['よう'],grammar:'〜ように',full:{jp:'しけんにうかるようにべんきょうした。',ro:'Shiken ni ukaru you ni benkyou shita.',ko:'시험에 합격하기 위해 공부했다.'},minLv:25},
+];
+
+// ══════════════ STATE ══════════════
+let username='',xp=0,kanaCorrect=0;
+let kanaMode='hiragana',kanaPool=HIRAGANA;
+let kAnswered=false,kCorrect=0,kStreak=0,kTotal=0;
+let vocabFilter='all';
+let tyQueue=[],tyCurrent=0,tyCorrectCount=0,tyTotalCount=0,tyStreakCount=0,tyAnswered=false;
+let chatHistory=[],chatScene=null,chatTurnCount=0,aiTyping=false;
+
+// ══════════════ UTILS ══════════════
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function todaySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function seededPick(a,s){return a[s%a.length];}
+function getLevel(){let l=1;for(let i=0;i<50;i++){if(xp>=LEVEL_XP[i])l=i+2;else break;}return Math.min(l,50);}
+function getLevelProgress(){const l=getLevel();if(l>=50)return{pct:100,lv:l};const p=l>=2?LEVEL_XP[l-2]:0,n=LEVEL_XP[l-1];return{pct:Math.max(0,Math.min(100,Math.round((xp-p)/(n-p)*100))),lv:l,next:n};}
+
+function addXP(n){
+  const prev=getLevel();xp+=n;const nw=getLevel();
+  const pr=getLevelProgress();
+  document.getElementById('lvl-badge').textContent='Lv.'+nw;
+  document.getElementById('xp-lbl').textContent=xp+' XP';
+  document.getElementById('xp-fill').style.width=pr.pct+'%';
+  if(nw>prev)showLevelUp(nw);
+  updateTyLevelBanner();saveState();
+}
+function showLevelUp(l){
+  const t=document.getElementById('lvlup-toast');
+  document.getElementById('lvlup-title').textContent='레벨 업! 🎉';
+  document.getElementById('lvlup-sub').textContent='Lv.'+l+' '+LEVEL_NAMES[l-1]+' 달성!';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ══════════════ PERSIST ══════════════
+function saveState(){localStorage.setItem('jpq_'+username,JSON.stringify({username,xp,kanaCorrect,streakDays:getStreakDays()}));}
+function loadState(n){const r=localStorage.getItem('jpq_'+n);if(!r)return false;const d=JSON.parse(r);username=d.username||n;xp=d.xp||0;kanaCorrect=d.kanaCorrect||0;return d;}
+function getStreakDays(){const r=localStorage.getItem('jpq_'+username);return r?JSON.parse(r).streakDays||[]:[]; }
+function markTodayStreak(){
+  const d=new Date().toISOString().slice(0,10);let days=getStreakDays();
+  if(!days.includes(d))days.push(d);if(days.length>30)days=days.slice(-30);
+  const r=localStorage.getItem('jpq_'+username),obj=r?JSON.parse(r):{};
+  obj.streakDays=days;localStorage.setItem('jpq_'+username,JSON.stringify({...obj,username,xp}));
+}
+
+// ══════════════ LOGIN ══════════════
+function doLogin(){
+  const v=document.getElementById('login-input').value.trim();
+  if(!v){document.getElementById('login-err').textContent='아이디를 입력해주세요';return;}
+  if(!/^[a-zA-Z0-9가-힣_]{2,20}$/.test(v)){document.getElementById('login-err').textContent='2~20자, 영문/숫자/한글/밑줄만 가능';return;}
+  username=v;loadState(username);
+  const d=new Date().toISOString().slice(0,10);
+  const gp=localStorage.getItem('jpq_gate_'+username)===d;
+  document.getElementById('ov-login').style.display='none';
+  if(gp)launchApp();else showGate();
+}
+
+// ══════════════ GATE ══════════════
+let gateQ=null;
+function showGate(){
+  document.getElementById('ov-gate').style.display='flex';
+  const pool=[...HIRAGANA,...KATAKANA];gateQ=pick(pool);
+  document.getElementById('gate-char').textContent=gateQ.c;
+  const opts=shuffle(pool.filter(k=>k.r!==gateQ.r)).slice(0,3).map(k=>k.r);
+  document.getElementById('gate-opts').innerHTML=shuffle([gateQ.r,...opts]).map(o=>`<button class="gate-opt" onclick="checkGate('${o}')">${o}</button>`).join('');
+  document.getElementById('gate-fb').textContent='';
+}
+function checkGate(sel){
+  document.querySelectorAll('.gate-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('gate-fb');
+  if(sel===gateQ.r){
+    document.querySelectorAll('.gate-opt').forEach(b=>{if(b.textContent===gateQ.r)b.classList.add('correct');});
+    fb.textContent='🎉 정답! 입장합니다...';fb.style.color='#155724';
+    localStorage.setItem('jpq_gate_'+username,new Date().toISOString().slice(0,10));
+    setTimeout(()=>{document.getElementById('ov-gate').style.display='none';launchApp();},1000);
+  } else {
+    document.querySelectorAll('.gate-opt').forEach(b=>{if(b.textContent===gateQ.r)b.classList.add('correct');else if(b.textContent===sel)b.classList.add('wrong');});
+    fb.textContent='😅 틀렸어요! 정답: '+gateQ.r;fb.style.color='#721c24';
+    setTimeout(showGate,1800);
+  }
+}
+
+// ══════════════ LAUNCH ══════════════
+function launchApp(){
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('user-chip').textContent=username;
+  document.getElementById('header-greeting').textContent=username+'님, 어서오세요! 🌸';
+  markTodayStreak();addXP(0);
+  renderDailyCard();renderDailyGrammar();renderStreak();renderBadges();
+  genQuestion();renderVocab();initTypingQuiz();renderScenes();
+}
+
+// ══════════════ DAILY ══════════════
+function renderDailyCard(){
+  const v=seededPick(VOCAB,todaySeed());
+  document.getElementById('daily-card').innerHTML=`<div class="daily-label">📅 오늘의 단어</div><span class="daily-kana">${v.k}</span><div class="daily-roman">${v.r}</div><div class="daily-meaning">${v.m}</div><span class="daily-tag">${v.l}</span>`;
+}
+function renderDailyGrammar(){
+  const g=seededPick(GRAMMAR,todaySeed()+7);const ex=g.ex[0];
+  document.getElementById('daily-gram').innerHTML=`<div class="dg-label">📖 오늘의 문법</div><span class="dg-pattern">${g.p}</span><div class="dg-pronunciation">${g.pr}</div><div class="dg-desc">${g.d} <span style="background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:7px;margin-left:6px">${g.l}</span></div><div class="dg-ex"><div>${ex.jp}</div><div class="dg-ex-ro">${ex.ro}</div><div class="dg-ex-ko">→ ${ex.ko}</div></div>`;
+}
+
+// ══════════════ STREAK ══════════════
+function renderStreak(){
+  const days=['월','화','수','목','금','토','일'],ss=new Set(getStreakDays()),today=new Date();
+  const off=today.getDay()===0?-6:1-today.getDay();let h='';
+  for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()+off+i);const ds=d.toISOString().slice(0,10);const done=ss.has(ds),isTd=ds===today.toISOString().slice(0,10);h+=`<div class="sday${done?' done':''}${isTd&&!done?' today':''}"><span class="dot">${done?'🔥':'○'}</span>${days[i]}</div>`;}
+  document.getElementById('streak-row').innerHTML=h;
+}
+
+// ══════════════ BADGES ══════════════
+function renderBadges(){
+  const s=getStreakDays().length,l=getLevel();
+  const b=[
+    {icon:'🌸',label:'첫 공부',earned:s>=1},
+    {icon:'🔥',label:'3일 연속',earned:s>=3},
+    {icon:'⚡',label:'퀴즈 왕',earned:kCorrect>=10},
+    {icon:'✍️',label:'타이핑 마스터',earned:tyCorrectCount>=10},
+    {icon:'💬',label:'대화 달인',earned:chatTurnCount>=20},
+    {icon:'🎌',label:'일주일 연속',earned:s>=7},
+    {icon:'🏆',label:'Lv.10',earned:l>=10},
+    {icon:'💎',label:'Lv.25',earned:l>=25},
+    {icon:'👑',label:'Lv.50 마스터',earned:l>=50},
+  ];
+  document.getElementById('badge-row').innerHTML=b.map(x=>`<div class="badge-item${x.earned?'':' locked'}"><span class="bi">${x.icon}</span><span class="bl">${x.label}</span></div>`).join('');
+}
+
+// ══════════════ TABS ══════════════
+const TABS=['home','kana','vocab','myquiz','aichat'];
+function switchTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  TABS.forEach((t,i)=>{if(t===id)document.querySelectorAll('.tab')[i].classList.add('active');});
+  if(id==='home'){renderStreak();renderBadges();}
+}
+
+// ══════════════ KANA ══════════════
+function setMode(btn,m){document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');kanaMode=m;kanaPool=m==='hiragana'?HIRAGANA:m==='katakana'?KATAKANA:[...HIRAGANA,...KATAKANA];genQuestion();}
+function genQuestion(){
+  kAnswered=false;const q=pick(kanaPool);
+  const el=document.getElementById('kana-char');el.textContent=q.c;el.style.animation='none';
+  requestAnimationFrame(()=>el.style.animation='popIn .3s cubic-bezier(.34,1.56,.64,1)');
+  document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';
+  const pool=kanaMode==='mix'?[...HIRAGANA,...KATAKANA]:kanaPool;
+  const w=shuffle(pool.filter(k=>k.r!==q.r)).slice(0,3).map(k=>k.r);
+  const opts=shuffle([q.r,...w]);const grid=document.getElementById('choices-grid');grid.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=o;b.onclick=()=>checkKana(b,o,q.r,grid.querySelectorAll('.choice-btn'));grid.appendChild(b);});
+}
+function checkKana(btn,sel,ans,allBtns){
+  if(kAnswered)return;kAnswered=true;kTotal++;document.getElementById('sc-total').textContent=kTotal;
+  allBtns.forEach(b=>b.disabled=true);const fb=document.getElementById('feedback');
+  if(sel===ans){
+    btn.classList.add('correct');kCorrect++;kStreak++;fb.textContent='🎉 정답! 잘했어요!';fb.className='feedback correct';
+    addXP(5);kanaCorrect++;const p=Math.min(kanaCorrect,10);
+    document.getElementById('prog-kana').style.width=(p/10*100)+'%';document.getElementById('prog-kana-lbl').textContent=p+' / 10';
+  } else {
+    btn.classList.add('wrong');kStreak=0;allBtns.forEach(b=>{if(b.textContent===ans)b.classList.add('correct');});
+    fb.textContent='😅 틀렸어요! 정답: '+ans;fb.className='feedback wrong';
+  }
+  document.getElementById('sc-correct').textContent=kCorrect;document.getElementById('sc-streak').textContent=kStreak;
+  saveState();setTimeout(genQuestion,1600);
+}
+
+// ══════════════ VOCAB ══════════════
+function renderVocab(){
+  const q=(document.getElementById('vocab-input').value||'').toLowerCase();
+  const f=VOCAB.filter(v=>(vocabFilter==='all'||v.l===vocabFilter)&&(!q||v.k.includes(q)||v.r.toLowerCase().includes(q)||v.m.includes(q)));
+  document.getElementById('vocab-list').innerHTML=f.length?f.map(v=>`<div class="vocab-card"><div class="vkana">${v.k}</div><div class="vinfo"><div class="vroman">${v.r}</div><div class="vmeaning">${v.m}</div></div><span class="vtag v${v.l.toLowerCase()}">${v.l}</span></div>`).join(''):'<div style="text-align:center;color:var(--muted);padding:2rem;font-weight:700">검색 결과 없음</div>';
+}
+function filterChip(btn,lv){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');vocabFilter=lv;renderVocab();}
+
+// ══════════════ TYPING QUIZ ══════════════
+function getUnlockedQ(){const l=getLevel();return TYQUIZ_ALL.filter(q=>q.minLv<=l);}
+function getDailyQueue(){
+  const seed=todaySeed(),pool=getUnlockedQ();
+  return [...pool].sort((a,b)=>{const ia=pool.indexOf(a),ib=pool.indexOf(b);return((seed*31+ia*17)%97)-((seed*31+ib*17)%97);}).slice(0,Math.min(10,pool.length));
+}
+function initTypingQuiz(){tyQueue=getDailyQueue();tyCurrent=0;tyCorrectCount=0;tyTotalCount=0;tyStreakCount=0;updateTyScores();updateTyLevelBanner();renderTyQuestion();}
+function updateTyLevelBanner(){
+  const pr=getLevelProgress(),l=pr.lv,nm=LEVEL_NAMES[l-1]||'마스터',nl=Math.min(l+1,50),un=getUnlockedQ().length;
+  document.getElementById('ty-level-banner').innerHTML=`<div class="ty-lv-circle"><span class="ty-lv-num">${l}</span><span class="ty-lv-txt">LEVEL</span></div><div class="ty-lv-info"><div class="ty-lv-name">${nm}</div><div class="ty-lv-range">해금된 문제: ${un}/${TYQUIZ_ALL.length}개</div><div class="ty-lv-bar"><div class="ty-lv-fill" style="width:${pr.pct}%"></div></div><div class="ty-lv-xp">${xp} XP → Lv.${nl} (${pr.next||'MAX'} XP)</div></div>`;
+}
+function updateTyScores(){document.getElementById('ty-correct').textContent=tyCorrectCount;document.getElementById('ty-total').textContent=tyTotalCount;document.getElementById('ty-streak').textContent=tyStreakCount;}
+function renderTyQuestion(){
+  if(!tyQueue.length){document.getElementById('tyquiz-wrap').innerHTML='<div style="text-align:center;color:var(--muted);padding:2rem;font-weight:700">레벨을 올려서 더 많은 문제를 해금하세요! 🔓</div>';return;}
+  if(tyCurrent>=tyQueue.length){tyQueue=shuffle(getDailyQueue());tyCurrent=0;}
+  const q=tyQueue[tyCurrent];tyAnswered=false;
+  const display=q.sentence.replace('（　）','<span class="ty-blank">（　）</span>');
+  const tot=tyQueue.length;
+  document.getElementById('tyquiz-wrap').innerHTML=`
+    <div class="ty-daily-badge">📅 오늘의 퀴즈 · ${(tyCurrent%tot)+1} / ${tot}</div>
+    <div class="ty-question-card">
+      <div class="ty-qnum">문법 패턴<span class="ty-gram-chip">${q.grammar}</span></div>
+      <div class="ty-sentence">${display}</div>
+      <div class="ty-hint-area">
+        <div class="ty-hint-toggle">
+          <button class="ty-hint-btn" onclick="toggleHint('keyword-${tyCurrent}')"><i class="ti ti-bulb" style="font-size:13px"></i> 힌트</button>
+          <button class="ty-hint-btn" onclick="toggleHint('pronun-${tyCurrent}')"><i class="ti ti-volume" style="font-size:13px"></i> 발음</button>
+          <button class="ty-hint-btn" onclick="toggleHint('first-${tyCurrent}')"><i class="ti ti-letter-case" style="font-size:13px"></i> 첫 글자</button>
+        </div>
+        <div class="ty-hint-box keyword" id="hint-keyword-${tyCurrent}"><div class="ty-hint-label">💡 힌트</div><div class="ty-hint-text">${q.hint}</div></div>
+        <div class="ty-hint-box pronun" id="hint-pronun-${tyCurrent}"><div class="ty-hint-label">🔊 발음</div><div class="ty-hint-text">${q.pronun}</div></div>
+        <div class="ty-hint-box firstchar" id="hint-first-${tyCurrent}"><div class="ty-hint-label">🔤 첫 글자</div><div class="ty-hint-text jp">${q.answers[0][0]}...</div></div>
+      </div>
+      <div class="ty-input-row">
+        <input class="ty-input" id="ty-input" type="text" placeholder="일본어로 입력..." onkeydown="if(event.key==='Enter')submitTy()" autocomplete="off" spellcheck="false">
+        <button class="ty-submit" onclick="submitTy()">확인</button>
+      </div>
+      <div class="ty-result" id="ty-result"></div>
+      <button class="ty-next-btn" id="ty-next" onclick="nextTy()">다음 문제 →</button>
+    </div>`;
+  document.getElementById('ty-input').focus();
+}
+function toggleHint(k){const el=document.getElementById('hint-'+k);if(el)el.classList.toggle('show');}
+function normalize(s){return s.trim().replace(/\s+/g,'').replace(/[。、！？]/g,'').toLowerCase();}
+function submitTy(){
+  if(tyAnswered)return;const inp=document.getElementById('ty-input');const val=inp.value.trim();if(!val)return;
+  const q=tyQueue[tyCurrent];tyAnswered=true;tyTotalCount++;
+  const ok=q.answers.some(a=>normalize(val)===normalize(a));
+  const res=document.getElementById('ty-result'),nxt=document.getElementById('ty-next');
+  inp.disabled=true;document.querySelector('.ty-submit').disabled=true;
+  if(ok){
+    inp.classList.add('correct-border');tyCorrectCount++;tyStreakCount++;
+    res.className='ty-result ok show';res.innerHTML=`✅ 정답이에요!<div class="ty-result-ans">${q.full.jp}</div><div class="ty-result-ro">${q.full.ro}</div><div class="ty-result-ko">→ ${q.full.ko}</div>`;
+    addXP(10);const p=Math.min(tyCorrectCount,5);document.getElementById('prog-mq').style.width=(p/5*100)+'%';document.getElementById('prog-mq-lbl').textContent=p+' / 5';
+  } else {
+    inp.classList.add('wrong-border');tyStreakCount=0;
+    res.className='ty-result ng show';res.innerHTML=`❌ 틀렸어요. 정답: <strong>${q.answers[0]}</strong><div class="ty-result-ans">${q.full.jp}</div><div class="ty-result-ro">${q.full.ro}</div><div class="ty-result-ko">→ ${q.full.ko}</div>`;
+  }
+  nxt.classList.add('show');updateTyScores();saveState();
+}
+function nextTy(){tyCurrent++;renderTyQuestion();}
+
+// ══ AI CHAT ══
+function renderScenes(){
+  const lv=getLevel();
+  document.getElementById('scene-grid').innerHTML=SCENES.map(s=>{
+    const locked=lv<s.minLv;
+    return `<div class="scene-card${locked?' locked-scene':''}" style="background:${s.color}" onclick="${locked?'alert(\'Lv.'+s.minLv+' 이상에서 해금됩니다!\')':'startScene(\''+s.id+'\')'}">
+      <span class="scene-emoji">${s.emoji}</span>
+      <span class="scene-name">${s.name}</span>
+      <span class="scene-desc">${s.desc}</span>
+      <span class="scene-lv">${locked?'🔒 Lv.'+s.minLv:'Lv.'+s.minLv+'+'}</span>
+    </div>`;
+  }).join('');
+}
+function startScene(id){
+  const sc=SCENES.find(s=>s.id===id);if(!sc)return;
+  chatScene=sc;chatHistory=[];
+  document.getElementById('scene-select-view').style.display='none';
+  document.getElementById('chat-view').style.display='block';
+  document.getElementById('chat-header').innerHTML=`<div class="ai-avatar">${sc.emoji}</div><div><div class="ai-chat-scene-name">${sc.name} 롤플레이</div><div class="ai-chat-scene-desc">${sc.desc}</div></div>`;
+  document.getElementById('chat-msgs').innerHTML='';
+  document.getElementById('chat-hints').innerHTML=sc.hints.map(h=>`<button class="chat-hint-chip" onclick="useHint('${h}')">${h}</button>`).join('');
+  aiSend(null);
+}
+function backToScenes(){
+  document.getElementById('chat-view').style.display='none';
+  document.getElementById('scene-select-view').style.display='block';
+  chatScene=null;chatHistory=[];
+}
+function useHint(text){const inp=document.getElementById('chat-input');inp.value=text;inp.focus();}
+function appendMsg(role,bubble,translation,correction){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className='chat-msg '+role;
+  const now=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  let html=`<div class="msg-bubble">${bubble}</div>`;
+  if(translation)html+=`<div class="msg-translation">${translation}</div>`;
+  if(correction)html+=`<div class="msg-correction">💡 교정: ${correction}</div>`;
+  html+=`<div class="msg-time">${now}</div>`;
+  div.innerHTML=html;msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className='chat-msg ai';div.id='typing-indicator';
+  div.innerHTML='<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function hideTyping(){const el=document.getElementById('typing-indicator');if(el)el.remove();}
+
+async function aiSend(userMsg){
+  if(aiTyping)return;aiTyping=true;
+  document.getElementById('chat-send-btn').disabled=true;
+  if(userMsg!==null){
+    appendMsg('user',userMsg,'','');
+    chatHistory.push({role:'user',content:userMsg});
+  }
+  showTyping();
+  const msgs = chatHistory.length===0
+    ? [{role:'user',content:'[Start the scene. Greet the student and begin the roleplay as instructed.]'}]
+    : chatHistory;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'You are a Japanese language tutor running a roleplay scenario. '+chatScene.system,messages:msgs})
+    });
+    const data=await resp.json();
+    const raw=data.content?.map(c=>c.text||'').join('')||'すみません、もう一度お願いします。';
+    let mainText=raw,translation='',correction='',hints=[];
+    const krM=raw.match(/【한국어】([^【]*)/),corM=raw.match(/【교정】([^【]*)/),htM=raw.match(/【힌트】([^【]*)/);
+    if(krM){translation=krM[1].trim();mainText=mainText.replace(krM[0],'');}
+    if(corM){correction=corM[1].trim();mainText=mainText.replace(corM[0],'');}
+    if(htM){hints=htM[1].trim().split('|').map(h=>h.trim()).filter(Boolean);mainText=mainText.replace(htM[0],'');if(hints.length){document.getElementById('chat-hints').innerHTML=hints.map(h=>`<button class="chat-hint-chip" onclick="useHint('${h.replace(/'/g,"\\'")}')">${h}</button>`).join('');}}
+    mainText=mainText.trim();
+    hideTyping();chatHistory.push({role:'assistant',content:raw});
+    appendMsg('ai',mainText,translation,correction);
+    chatTurnCount++;addXP(5);
+    const p=Math.min(chatTurnCount,5);document.getElementById('prog-chat').style.width=(p/5*100)+'%';document.getElementById('prog-chat-lbl').textContent=p+' / 5';
+  }catch(e){hideTyping();appendMsg('ai','すみません、エラーが発生しました。','죄송합니다, 오류가 발생했습니다.','');}
+  aiTyping=false;document.getElementById('chat-send-btn').disabled=false;
+}
+function sendChat(){
+  const inp=document.getElementById('chat-input');const val=inp.value.trim();if(!val||aiTyping)return;
+  inp.value='';inp.style.height='auto';aiSend(val);
+}
+
+// ══ INIT ══
+(function(){
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('jpq_')&&!k.includes('gate')){
+      const r=localStorage.getItem(k);
+      if(r){try{const d=JSON.parse(r);if(d.username)document.getElementById('login-input').value=d.username;}catch(e){}break;}
+    }
+  }
+})();
+</script>
+</body>
+</html>
